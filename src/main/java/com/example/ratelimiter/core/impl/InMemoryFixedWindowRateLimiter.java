@@ -2,24 +2,23 @@ package com.example.ratelimiter.core.impl;
 
 import com.example.ratelimiter.core.RateLimiter;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-public class InMemoryRateLimiter implements RateLimiter {
+public class InMemoryFixedWindowRateLimiter implements RateLimiter {
     private final int windowSeconds;
     private final int maxRequests;
-    private final Map<String, RequestData> requestMap = new HashMap<>();
+    private final ConcurrentHashMap<String, RequestData> requestMap = new ConcurrentHashMap<>();
 
-    public InMemoryRateLimiter(int windowSeconds, int maxRequests) {
+    public InMemoryFixedWindowRateLimiter(int windowSeconds, int maxRequests) {
         this.windowSeconds = windowSeconds;
         this.maxRequests = maxRequests;
     }
 
     @Override
-    public synchronized boolean isAllowed(String key) {
+    public boolean isAllowed(String key) {
         log.info("Calling rate limiter with windowSeconds: " + windowSeconds + " and maxRequests: " + maxRequests);
         long now = System.currentTimeMillis() / 1000;
         log.info("Calling rate limiter at: " + now);

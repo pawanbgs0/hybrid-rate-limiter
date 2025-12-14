@@ -13,7 +13,7 @@ import java.io.IOException;
 public class RateLimiterFilter extends HttpFilter {
 
     @Autowired
-    private RateLimiter rateLimiter;  // Injected if enabled
+    private RateLimiter rateLimiter;
 
     @Override
     protected void doFilter(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws IOException, ServletException {
