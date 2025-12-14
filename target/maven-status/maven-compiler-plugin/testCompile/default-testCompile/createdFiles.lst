@@ -1,5 +1,0 @@
-com/example/ratelimiter/core/impl/redis/RedisTokenBucketRateLimiterTest$RedisContainer.class
-com/example/ratelimiter/core/impl/AlgorithmSwitchTest.class
-com/example/ratelimiter/core/impl/redis/RedisTokenBucketRateLimiterTest.class
-com/example/ratelimiter/core/impl/InMemoryTokenBucketRateLimiterTest.class
-com/example/ratelimiter/core/impl/InMemoryFixedWindowRateLimiterTest.class
