@@ -23,7 +23,7 @@ public class RateLimiterProperties {
     private int maxRequests = 100;
 
     private int capacity = 100;
-    private double refillRatePerSecond = 20;
+    private double refillRatePerMiliSecond = 20;
 
     public void displayProperties() {
         log.info("Enabled: " + enabled);
@@ -31,6 +31,6 @@ public class RateLimiterProperties {
         log.info("windowSeconds: " + windowSeconds);
         log.info("maxRequests: " + maxRequests);
         log.info("capacity: " + capacity);
-        log.info("refillRatePerSecond: " + refillRatePerSecond);
+        log.info("refillRatePerMiliSecond: " + refillRatePerMiliSecond);
     }
 }

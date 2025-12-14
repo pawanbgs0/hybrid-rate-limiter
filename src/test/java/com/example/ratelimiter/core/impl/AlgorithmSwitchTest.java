@@ -1,6 +1,8 @@
 package com.example.ratelimiter.core.impl;
 
+import com.example.ratelimiter.config.RateLimiterAlgorithm;
 import com.example.ratelimiter.config.RateLimiterConfig;
+import com.example.ratelimiter.config.RateLimiterConfigConstants;
 import com.example.ratelimiter.core.RateLimiter;
 import com.example.ratelimiter.core.impl.redis.RedisTokenBucketRateLimiter;
 import org.junit.jupiter.api.Test;
@@ -14,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest(
     classes = RateLimiterConfig.class,
-    properties = "rate.limiter.algorithm=REDIS_TOKEN_BUCKET"
+    properties = RateLimiterConfigConstants.ALGO_CONFIG_KEY_NAME + "=" + RateLimiterAlgorithm.REDIS_TOKEN_BUCKET_STRING
 )
 class AlgorithmSwitchTest {
 

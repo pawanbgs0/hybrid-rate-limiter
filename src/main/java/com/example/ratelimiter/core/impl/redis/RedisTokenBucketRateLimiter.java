@@ -5,7 +5,8 @@ import com.example.ratelimiter.core.RateLimiter;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 
-import java.util.List;
+import java.util.Collections;
+import java.util.Objects;
 
 public class RedisTokenBucketRateLimiter implements RateLimiter {
 
@@ -30,12 +31,11 @@ public class RedisTokenBucketRateLimiter implements RateLimiter {
         String redisKey = "ratelimit:" + key;
 
         Long result = redisTemplate.execute(
-                script,
-                List.of(redisKey),
+                Objects.requireNonNull(script),
+                Objects.requireNonNull(Collections.singletonList(redisKey)),
                 String.valueOf(System.currentTimeMillis()),
                 String.valueOf(refillRate),
-                String.valueOf(capacity)
-        );
+                String.valueOf(capacity));
 
         return result != null && result == 1L;
     }

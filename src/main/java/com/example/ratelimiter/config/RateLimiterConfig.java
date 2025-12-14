@@ -58,7 +58,7 @@ public class RateLimiterConfig {
                 log.info("Using In-Memory Token Bucket Rate Limiter");
                 yield new InMemoryTokenBucketRateLimiter(
                         properties.getCapacity(),
-                        properties.getRefillRatePerSecond()
+                        properties.getRefillRatePerMiliSecond()
                 );
             }
 
@@ -80,7 +80,7 @@ public class RateLimiterConfig {
                         redisTemplate,
                         script,
                         properties.getCapacity(),
-                        properties.getRefillRatePerSecond()
+                        properties.getRefillRatePerMiliSecond()
                 );
             }
         };

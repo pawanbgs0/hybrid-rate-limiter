@@ -1,9 +1,15 @@
 package com.example.ratelimiter.core.impl;
 
-import org.junit.jupiter.api.*;
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.concurrent.*;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 
 class InMemoryFixedWindowRateLimiterTest {
 
@@ -11,7 +17,6 @@ class InMemoryFixedWindowRateLimiterTest {
 
     @BeforeEach
     void setUp() {
-        // 5 requests allowed every 2 seconds
         limiter = new InMemoryFixedWindowRateLimiter(2, 5);
     }
 
@@ -24,23 +29,19 @@ class InMemoryFixedWindowRateLimiterTest {
         assertThat(limiter.isAllowed("user1")).isTrue();
         assertThat(limiter.isAllowed("user1")).isTrue();
 
-        // 6th request should be blocked
         assertThat(limiter.isAllowed("user1")).isFalse();
     }
 
     @Test
     @DisplayName("Should reset counter after time window passes")
     void shouldResetAfterWindow() throws InterruptedException {
-        // Exhaust limit
         for (int i = 0; i < 5; i++) {
             limiter.isAllowed("user1");
         }
-        assertThat(limiter.isAllowed("user1")).isFalse(); // blocked
+        assertThat(limiter.isAllowed("user1")).isFalse();
 
-        // Move time forward by more than 2 seconds
         TimeUnit.SECONDS.sleep(3);
 
-        // Now it should allow again
         assertThat(limiter.isAllowed("user1")).isTrue();
     }
 
@@ -55,8 +56,8 @@ class InMemoryFixedWindowRateLimiterTest {
             assertThat(limiter.isAllowed("bob")).isTrue();
         }
 
-        assertThat(limiter.isAllowed("alice")).isFalse(); // alice blocked
-        assertThat(limiter.isAllowed("bob")).isTrue();    // bob still has 1 left
+        assertThat(limiter.isAllowed("alice")).isFalse();
+        assertThat(limiter.isAllowed("bob")).isTrue();
     }
 
     @Test

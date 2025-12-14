@@ -34,7 +34,7 @@ public class RedisConfig {
         return template;
     }
 
-    @Bean(name = "tokenBucketLuaScript")
+    @Bean
     public DefaultRedisScript<Long> tokenBucketLuaScript() {
 
         DefaultRedisScript<Long> script = new DefaultRedisScript<>();
