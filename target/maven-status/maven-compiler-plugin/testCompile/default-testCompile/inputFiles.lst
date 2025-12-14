@@ -1,4 +1,0 @@
-/home/pawan/Documents/hybrid-rate-limiter/src/test/java/com/example/ratelimiter/core/impl/AlgorithmSwitchTest.java
-/home/pawan/Documents/hybrid-rate-limiter/src/test/java/com/example/ratelimiter/core/impl/InMemoryTokenBucketRateLimiterTest.java
-/home/pawan/Documents/hybrid-rate-limiter/src/test/java/com/example/ratelimiter/core/impl/redis/RedisTokenBucketRateLimiterTest.java
-/home/pawan/Documents/hybrid-rate-limiter/src/test/java/com/example/ratelimiter/core/impl/InMemoryFixedWindowRateLimiterTest.java
