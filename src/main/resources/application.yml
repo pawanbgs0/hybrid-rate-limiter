@@ -1,5 +1,20 @@
+spring:
+  application:
+    name: hybrid-rate-limiter
+
+  redis:
+    host: localhost
+    port: 6379
+
 rate:
   limiter:
-    enabled: false
-    window-seconds: 6
-    max-requests: 5
+    enabled: true
+    algorithm: REDIS_TOKEN_BUCKET # IN_MEMORY_FIXED_WINDOW | IN_MEMORY_TOKEN_BUCKET | REDIS_TOKEN_BUCKET
+
+    # FIXED_WINDOW
+    window-seconds: 60
+    max-requests: 100
+
+    # TOKEN_BUCKET
+    capacity: 100
+    refill-rate-per-second: 20

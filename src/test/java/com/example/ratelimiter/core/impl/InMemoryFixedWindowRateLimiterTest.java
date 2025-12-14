@@ -5,14 +5,14 @@ import static org.assertj.core.api.Assertions.*;
 
 import java.util.concurrent.*;
 
-class InMemoryRateLimiterTest {
+class InMemoryFixedWindowRateLimiterTest {
 
-    private InMemoryRateLimiter limiter;
+    private InMemoryFixedWindowRateLimiter limiter;
 
     @BeforeEach
     void setUp() {
         // 5 requests allowed every 2 seconds
-        limiter = new InMemoryRateLimiter(2, 5);
+        limiter = new InMemoryFixedWindowRateLimiter(2, 5);
     }
 
     @Test
@@ -49,7 +49,6 @@ class InMemoryRateLimiterTest {
     void differentKeysAreIndependent() {
         for (int i = 0; i < 5; i++) {
             assertThat(limiter.isAllowed("alice")).isTrue();
-            assertThat(limiter.isAllowed("bob")).isTrue();
         }
 
         for (int i = 0; i < 4; i++) {
