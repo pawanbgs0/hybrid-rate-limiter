@@ -1,48 +1,76 @@
 package com.example.ratelimiter.core.impl;
 
+import com.example.ratelimiter.config.RateLimiterConfigSnapshot;
+import com.example.ratelimiter.config.RuntimeRateLimiterConfig;
 import com.example.ratelimiter.core.RateLimiter;
+
+import lombok.extern.slf4j.Slf4j;
 
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
+@Slf4j
 public class InMemoryTokenBucketRateLimiter implements RateLimiter {
 
-    private final int capacity;
-    private final double refillRatePerMillis;
-
+    private final RuntimeRateLimiterConfig runtimeConfig;
     private final ConcurrentMap<String, TokenBucket> buckets = new ConcurrentHashMap<>();
 
-    public InMemoryTokenBucketRateLimiter(int capacity, double refillRatePerSecond) {
-        this.capacity = capacity;
-        this.refillRatePerMillis = refillRatePerSecond / 1000.0;
+    public InMemoryTokenBucketRateLimiter(RuntimeRateLimiterConfig runtimeConfig) {
+        this.runtimeConfig = runtimeConfig;
     }
 
     @Override
     public boolean isAllowed(String key) {
+
+        RateLimiterConfigSnapshot config = runtimeConfig.snapshot();
+
+        if (!config.enabled()) {
+            return true;
+        }
+
+        log.info("Using InMemoryTokenBucketRateLimiter");
+
         long now = System.currentTimeMillis();
 
         TokenBucket bucket = buckets.computeIfAbsent(
             key,
-            k -> new TokenBucket(capacity, now)
+            k -> new TokenBucket(config.capacity(), now)
         );
 
         synchronized (bucket) {
-            refill(bucket, now);
 
-            if (bucket.tokens >= 1) {
-                bucket.tokens -= 1;
+            refill(bucket, now, config);
+
+            // Enforce capacity change immediately
+            if (bucket.tokens > config.capacity()) {
+                bucket.tokens = config.capacity();
+            }
+
+            if (bucket.tokens >= 1.0) {
+                bucket.tokens -= 1.0;
                 return true;
             }
+
             return false;
         }
     }
 
-    private void refill(TokenBucket bucket, long now) {
+    private void refill(
+            TokenBucket bucket,
+            long now,
+            RateLimiterConfigSnapshot config) {
+
         long elapsedMillis = now - bucket.lastRefillTime;
         if (elapsedMillis <= 0) return;
 
-        double tokensToAdd = elapsedMillis * refillRatePerMillis;
-        bucket.tokens = Math.min(capacity, bucket.tokens + tokensToAdd);
+        double tokensToAdd =
+            elapsedMillis * config.refillRatePerMiliSecond();
+
+        bucket.tokens = Math.min(
+            config.capacity(),
+            bucket.tokens + tokensToAdd
+        );
+
         bucket.lastRefillTime = now;
     }
 

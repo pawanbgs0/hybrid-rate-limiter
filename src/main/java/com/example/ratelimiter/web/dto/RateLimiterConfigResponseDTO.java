@@ -1,0 +1,17 @@
+package com.example.ratelimiter.web.dto;
+
+import com.example.ratelimiter.config.RateLimiterAlgorithm;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+
+@Data
+@AllArgsConstructor
+public class RateLimiterConfigResponseDTO {
+    private int capacity;
+    private double refillRatePerSecond;
+    private int windowSeconds;
+    private int maxRequests;
+    private RateLimiterAlgorithm algorithm;
+    private boolean enabled;
+}

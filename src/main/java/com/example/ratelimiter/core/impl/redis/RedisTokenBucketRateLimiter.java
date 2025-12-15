@@ -1,6 +1,11 @@
 package com.example.ratelimiter.core.impl.redis;
 
+import com.example.ratelimiter.config.RateLimiterConfigSnapshot;
+import com.example.ratelimiter.config.RuntimeRateLimiterConfig;
 import com.example.ratelimiter.core.RateLimiter;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
@@ -8,34 +13,35 @@ import org.springframework.data.redis.core.script.DefaultRedisScript;
 import java.util.Collections;
 import java.util.Objects;
 
+@RequiredArgsConstructor
+@Slf4j
 public class RedisTokenBucketRateLimiter implements RateLimiter {
 
+    private final RuntimeRateLimiterConfig runtimeConfig;
     private final RedisTemplate<String, Object> redisTemplate;
     private final DefaultRedisScript<Long> script;
-    private final int capacity;
-    private final double refillRate; // tokens per millisecond
-
-    public RedisTokenBucketRateLimiter(
-            RedisTemplate<String, Object> redisTemplate,
-            DefaultRedisScript<Long> script,
-            int capacity,
-            double refillRate) {
-        this.redisTemplate = redisTemplate;
-        this.script = script;
-        this.capacity = capacity;
-        this.refillRate = refillRate;
-    }
 
     @Override
     public boolean isAllowed(String key) {
+
+        RateLimiterConfigSnapshot config = runtimeConfig.snapshot();
+
+        if (!config.enabled()) {
+            return true;
+        }
+
+        log.info("Using RedisTokenBucketRateLimiter");
+
         String redisKey = "ratelimit:" + key;
+        long now = System.currentTimeMillis();
 
         Long result = redisTemplate.execute(
                 Objects.requireNonNull(script),
                 Objects.requireNonNull(Collections.singletonList(redisKey)),
-                String.valueOf(System.currentTimeMillis()),
-                String.valueOf(refillRate),
-                String.valueOf(capacity));
+                String.valueOf(now),
+                String.valueOf(config.refillRatePerMiliSecond()),
+                String.valueOf(config.capacity())
+        );
 
         return result != null && result == 1L;
     }

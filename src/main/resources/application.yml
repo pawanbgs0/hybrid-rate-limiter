@@ -17,4 +17,4 @@ rate:
 
     # TOKEN_BUCKET
     capacity: 100
-    refill-rate-per-mili-second: 20
+    refill-rate-per-second: 20

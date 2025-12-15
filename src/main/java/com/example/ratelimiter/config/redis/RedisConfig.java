@@ -1,4 +1,4 @@
-package com.example.ratelimiter.config;
+package com.example.ratelimiter.config.redis;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -10,6 +10,9 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
 import org.springframework.data.redis.serializer.GenericToStringSerializer;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.scripting.support.ResourceScriptSource;
+
+import com.example.ratelimiter.config.RateLimiterAlgorithm;
+import com.example.ratelimiter.config.RateLimiterConfigConstants;
 
 @Configuration
 @ConditionalOnProperty(

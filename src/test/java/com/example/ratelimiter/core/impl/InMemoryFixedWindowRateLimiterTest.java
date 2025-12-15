@@ -8,16 +8,27 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.Test;
+
+import com.example.ratelimiter.config.RateLimiterAlgorithm;
+import com.example.ratelimiter.config.RateLimiterConfigSnapshot;
+import com.example.ratelimiter.config.RuntimeRateLimiterConfig;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 
 class InMemoryFixedWindowRateLimiterTest {
 
     private InMemoryFixedWindowRateLimiter limiter;
+    private RuntimeRateLimiterConfig runtimeConfig;
 
     @BeforeEach
     void setUp() {
-        limiter = new InMemoryFixedWindowRateLimiter(2, 5);
+        // Create a snapshot for a 2-second window, max 5 requests
+        RateLimiterConfigSnapshot snapshot = new RateLimiterConfigSnapshot(
+                1, 1, 2, 5, RateLimiterAlgorithm.IN_MEMORY_FIXED_WINDOW, true
+        );
+        runtimeConfig = new RuntimeRateLimiterConfig(snapshot);
+        limiter = new InMemoryFixedWindowRateLimiter(runtimeConfig);
     }
 
     @Test
