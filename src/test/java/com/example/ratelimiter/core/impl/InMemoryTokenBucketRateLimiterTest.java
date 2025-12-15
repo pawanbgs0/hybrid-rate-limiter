@@ -1,76 +1,88 @@
 package com.example.ratelimiter.core.impl;
 
-import com.example.ratelimiter.core.RateLimiter;
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.example.ratelimiter.config.RateLimiterAlgorithm;
+import com.example.ratelimiter.config.RateLimiterConfigSnapshot;
+import com.example.ratelimiter.config.RuntimeRateLimiterConfig;
+import com.example.ratelimiter.core.RateLimiter;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
 class InMemoryTokenBucketRateLimiterTest {
 
-    @Test
-    void doesNotAllowMoreThanCapacity() {
-        int capacity = 5;
-        double refillRatePerSecond = 1.0;
+    private RuntimeRateLimiterConfig runtimeConfig;
+    private RateLimiter limiter;
 
-        RateLimiter limiter = new InMemoryTokenBucketRateLimiter(
-                capacity,
-                refillRatePerSecond
+    @BeforeEach
+    void setUp() {
+        // Capacity = 5
+        // Refill rate = 1 token per second = 0.001 token per millisecond
+        RateLimiterConfigSnapshot snapshot = new RateLimiterConfigSnapshot(
+                5,
+                1.0 / 1000.0, // tokens per millisecond
+                0,
+                0,
+                RateLimiterAlgorithm.IN_MEMORY_TOKEN_BUCKET,
+                true
         );
 
+        runtimeConfig = new RuntimeRateLimiterConfig(snapshot);
+        limiter = new InMemoryTokenBucketRateLimiter(runtimeConfig);
+    }
+
+    @Test
+    @DisplayName("Should not allow more than capacity immediately")
+    void doesNotAllowMoreThanCapacity() {
         int allowed = 0;
+
         for (int i = 0; i < 10; i++) {
             if (limiter.isAllowed("user-capacity")) {
                 allowed++;
             }
         }
 
-        assertEquals(capacity, allowed,
+        assertEquals(5, allowed,
                 "Should only allow up to bucket capacity immediately");
     }
 
     @Test
+    @DisplayName("Should allow refill after some time passes")
     void allowsRefillAfterTimePasses() throws InterruptedException {
-        int capacity = 1;
-        double refillRatePerSecond = 1.0; 
-        long waitTimeMs = 1100;
+        String key = "user-refill";
 
-        RateLimiter limiter = new InMemoryTokenBucketRateLimiter(
-                capacity,
-                refillRatePerSecond
-        );
+        // Consume full bucket
+        for (int i = 0; i < 5; i++) {
+            assertTrue(limiter.isAllowed(key),
+                    "Initial requests should be allowed");
+        }
 
-        assertTrue(limiter.isAllowed("user-refill"),
-                "First request should be allowed");
+        // Bucket empty
+        assertTrue(!limiter.isAllowed(key),
+                "Request should be blocked when bucket is empty");
 
-        assertTrue(!limiter.isAllowed("user-refill"),
-                "Second request immediately should be blocked");
+        // Wait > 1 second to refill at least 1 token
+        Thread.sleep(1200);
 
-        Thread.sleep(waitTimeMs);
-
-        assertTrue(limiter.isAllowed("user-refill"),
-                "Token should be refilled after wait");
+        assertTrue(limiter.isAllowed(key),
+                "Token should be refilled after sufficient wait");
     }
 
     @Test
-    void multipleUsersHaveSeparateBuckets() throws InterruptedException {
-        int capacity = 2;
-        double refillRatePerSecond = 1.0;
-
-        RateLimiter limiter = new InMemoryTokenBucketRateLimiter(
-                capacity,
-                refillRatePerSecond
-        );
-
+    @DisplayName("Different users have independent buckets")
+    void multipleUsersHaveSeparateBuckets() {
         String user1 = "alice";
         String user2 = "bob";
 
-        assertTrue(limiter.isAllowed(user1));
-        assertTrue(limiter.isAllowed(user1));
-        assertTrue(!limiter.isAllowed(user1));
+        for (int i = 0; i < 5; i++) {
+            assertTrue(limiter.isAllowed(user1));
+            assertTrue(limiter.isAllowed(user2));
+        }
 
-        assertTrue(limiter.isAllowed(user2));
-        assertTrue(limiter.isAllowed(user2));
+        assertTrue(!limiter.isAllowed(user1));
         assertTrue(!limiter.isAllowed(user2));
     }
 }

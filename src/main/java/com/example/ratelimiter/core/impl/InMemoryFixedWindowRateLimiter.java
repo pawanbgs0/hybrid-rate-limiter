@@ -1,56 +1,63 @@
 package com.example.ratelimiter.core.impl;
 
+import com.example.ratelimiter.config.RateLimiterConfigSnapshot;
+import com.example.ratelimiter.config.RuntimeRateLimiterConfig;
 import com.example.ratelimiter.core.RateLimiter;
 
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class InMemoryFixedWindowRateLimiter implements RateLimiter {
-    private final int windowSeconds;
-    private final int maxRequests;
+
+    private final RuntimeRateLimiterConfig runtimeConfig;
     private final ConcurrentHashMap<String, RequestData> requestMap = new ConcurrentHashMap<>();
 
-    public InMemoryFixedWindowRateLimiter(int windowSeconds, int maxRequests) {
-        this.windowSeconds = windowSeconds;
-        this.maxRequests = maxRequests;
+    public InMemoryFixedWindowRateLimiter(RuntimeRateLimiterConfig runtimeConfig) {
+        this.runtimeConfig = runtimeConfig;
     }
 
     @Override
     public boolean isAllowed(String key) {
-        log.info("Calling rate limiter with windowSeconds: " + windowSeconds + " and maxRequests: " + maxRequests);
+
+        RateLimiterConfigSnapshot config = runtimeConfig.snapshot();
+
+        if (!config.enabled()) {
+            return true;
+        }
+
+        log.info("Using InMemoryFixedWindowRateLimiter");
+
         long now = System.currentTimeMillis() / 1000;
-        log.info("Calling rate limiter at: " + now);
-        RequestData data = requestMap.getOrDefault(key, new RequestData(now, new AtomicInteger(0)));
-        data.display_data();
 
-        if (now - data.lastReset >= windowSeconds) {
-            data.lastReset = now;
-            data.count.set(0);
+        RequestData data = requestMap.computeIfAbsent(
+            key,
+            k -> new RequestData(now)
+        );
+
+        synchronized (data) {
+
+            if (now - data.lastReset >= config.windowSeconds()) {
+                data.lastReset = now;
+                data.count = 0;
+            }
+
+            if (data.count >= config.maxRequests()) {
+                return false;
+            }
+
+            data.count++;
+            return true;
         }
-
-        if (data.count.get() >= maxRequests) {
-            return false;
-        }
-
-        data.count.incrementAndGet();
-        requestMap.put(key, data);
-        return true;
     }
 
     private static class RequestData {
         long lastReset;
-        AtomicInteger count;
+        int count;
 
-        RequestData(long lastReset, AtomicInteger count) {
+        RequestData(long lastReset) {
             this.lastReset = lastReset;
-            this.count = count;
-        }
-
-        void display_data() {
-            log.info("latestReset: " + lastReset);
-            log.info("count: " + count);
+            this.count = 0;
         }
     }
 }

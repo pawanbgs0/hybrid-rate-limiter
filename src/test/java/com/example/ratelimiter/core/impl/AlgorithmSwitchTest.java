@@ -3,37 +3,43 @@ package com.example.ratelimiter.core.impl;
 import com.example.ratelimiter.config.RateLimiterAlgorithm;
 import com.example.ratelimiter.config.RateLimiterConfig;
 import com.example.ratelimiter.config.RateLimiterConfigConstants;
-import com.example.ratelimiter.core.RateLimiter;
 import com.example.ratelimiter.core.impl.redis.RedisTokenBucketRateLimiter;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.core.script.DefaultRedisScript;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
-@SpringBootTest(
-    classes = RateLimiterConfig.class,
-    properties = RateLimiterConfigConstants.ALGO_CONFIG_KEY_NAME + "=" + RateLimiterAlgorithm.REDIS_TOKEN_BUCKET_STRING
-)
+@SpringBootTest(classes = RateLimiterConfig.class, properties = RateLimiterConfigConstants.ALGO_CONFIG_KEY_NAME + "="
+        + RateLimiterAlgorithm.REDIS_TOKEN_BUCKET_STRING)
 class AlgorithmSwitchTest {
 
+    @MockBean
+    InMemoryFixedWindowRateLimiter fixedWindow;
+
+    @MockBean
+    InMemoryTokenBucketRateLimiter tokenBucket;
+
+    @MockBean
+    RedisTokenBucketRateLimiter redisTokenBucket;
+
     @Autowired
-    RateLimiter rateLimiter;
-
-    // Mock Redis beans so context can load without real Redis
-    @MockBean
-    RedisTemplate<String, Object> redisTemplate;
-
-    @MockBean
-    DefaultRedisScript<Long> tokenBucketScript;
+    DynamicRateLimiter rateLimiter;
 
     @Test
-    void redisAlgorithmIsSelected() {
-        assertTrue(rateLimiter instanceof RedisTokenBucketRateLimiter,
-            "RateLimiter bean should be an instance of RedisTokenBucketRateLimiter."
-        );
+    void delegatesToCorrectLimiter() {
+        when(redisTokenBucket.isAllowed("test-key")).thenReturn(true);
+
+        assertTrue(rateLimiter.isAllowed("test-key"));
+
+        verify(redisTokenBucket, times(1)).isAllowed("test-key");
+        verify(fixedWindow, never()).isAllowed(any());
+        verify(tokenBucket, never()).isAllowed(any());
     }
 }

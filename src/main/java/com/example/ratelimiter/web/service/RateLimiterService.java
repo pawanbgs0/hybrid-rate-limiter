@@ -1,0 +1,63 @@
+package com.example.ratelimiter.web.service;
+
+import com.example.ratelimiter.config.RateLimiterConfigSnapshot;
+import com.example.ratelimiter.config.RuntimeRateLimiterConfig;
+import com.example.ratelimiter.web.dto.PatchRateLimiterRequestDTO;
+import com.example.ratelimiter.web.dto.RateLimiterConfigResponseDTO;
+import com.example.ratelimiter.web.dto.UpdateRateLimiterRequestDTO;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class RateLimiterService {
+
+    private final RuntimeRateLimiterConfig runtimeConfig;
+
+    public RateLimiterConfigResponseDTO getCurrentConfig() {
+        var snapshot = runtimeConfig.snapshot();
+        log.info("Fetching current rate limiter config: {}", snapshot);
+        return new RateLimiterConfigResponseDTO(
+                snapshot.capacity(),
+                snapshot.refillRatePerMiliSecond(),
+                snapshot.windowSeconds(),
+                snapshot.maxRequests(),
+                snapshot.algorithm(),
+                snapshot.enabled()
+        );
+    }
+
+    public RateLimiterConfigResponseDTO updateConfig(UpdateRateLimiterRequestDTO request) {
+        log.info("Updating rate limiter config with PUT request: {}", request);
+        var snapshot = new RateLimiterConfigSnapshot(
+                request.getCapacity(),
+                request.getRefillRatePerSecond(),
+                request.getWindowSeconds(),
+                request.getMaxRequests(),
+                request.getAlgorithm(),
+                request.isEnabled()
+        );
+        runtimeConfig.update(snapshot);
+        log.info("Rate limiter config updated successfully: {}", snapshot);
+        return getCurrentConfig();
+    }
+
+    public RateLimiterConfigResponseDTO patchConfig(PatchRateLimiterRequestDTO request) {
+        log.info("Patching rate limiter config with PATCH request: {}", request);
+        var currentSnapshot = runtimeConfig.snapshot();
+        var updatedSnapshot = new RateLimiterConfigSnapshot(
+                request.getCapacity() != null ? request.getCapacity() : currentSnapshot.capacity(),
+                request.getRefillRatePerSecond() != null ? request.getRefillRatePerSecond() : currentSnapshot.refillRatePerMiliSecond(),
+                request.getWindowSeconds() != null ? request.getWindowSeconds() : currentSnapshot.windowSeconds(),
+                request.getMaxRequests() != null ? request.getMaxRequests() : currentSnapshot.maxRequests(),
+                request.getAlgorithm() != null ? request.getAlgorithm() : currentSnapshot.algorithm(),
+                request.getEnabled() != null ? request.getEnabled() : currentSnapshot.enabled()
+        );
+        runtimeConfig.update(updatedSnapshot);
+        log.info("Rate limiter config patched successfully: {}", updatedSnapshot);
+        return getCurrentConfig();
+    }
+}
