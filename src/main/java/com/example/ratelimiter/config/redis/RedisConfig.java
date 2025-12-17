@@ -11,8 +11,8 @@ import org.springframework.data.redis.serializer.GenericToStringSerializer;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.scripting.support.ResourceScriptSource;
 
-import com.example.ratelimiter.config.RateLimiterAlgorithm;
-import com.example.ratelimiter.config.RateLimiterConfigConstants;
+import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
+import com.example.ratelimiter.config.constants.RateLimiterConfigConstants;
 
 @Configuration
 @ConditionalOnProperty(

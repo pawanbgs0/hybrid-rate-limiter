@@ -4,7 +4,11 @@ import com.example.ratelimiter.core.RateLimiter;
 import com.example.ratelimiter.core.impl.DynamicRateLimiter;
 import com.example.ratelimiter.core.impl.InMemoryFixedWindowRateLimiter;
 import com.example.ratelimiter.core.impl.InMemoryTokenBucketRateLimiter;
+import com.example.ratelimiter.core.impl.NoOpRateLimiter;
 import com.example.ratelimiter.core.impl.redis.RedisTokenBucketRateLimiter;
+import com.example.ratelimiter.core.registry.RateLimiterRegistry;
+import com.example.ratelimiter.core.snapshot.RateLimiterConfigSnapshot;
+import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterConfig;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,6 +27,12 @@ import org.springframework.data.redis.core.script.DefaultRedisScript;
 public class RateLimiterConfig {
 
     private final RateLimiterProperties properties;
+
+    @Bean
+    public NoOpRateLimiter noOpRateLimiter() {
+        log.info("Initializing NoOpRateLimiter (rate limiting disabled)");
+        return new NoOpRateLimiter();
+    }
 
     @Bean
     public RuntimeRateLimiterConfig runtimeRateLimiterConfig() {
@@ -64,5 +74,14 @@ public class RateLimiterConfig {
             InMemoryTokenBucketRateLimiter tokenBucket,
             RedisTokenBucketRateLimiter redisTokenBucket) {
         return new DynamicRateLimiter(runtimeConfig, fixedWindow, tokenBucket, redisTokenBucket);
+    }
+
+    @Bean
+    public RateLimiterRegistry rateLimiterRegistry(
+            InMemoryFixedWindowRateLimiter fixedWindow,
+            InMemoryTokenBucketRateLimiter tokenBucket,
+            RedisTokenBucketRateLimiter redisTokenBucket
+    ) {
+        return new RateLimiterRegistry(fixedWindow, tokenBucket, redisTokenBucket);
     }
 }

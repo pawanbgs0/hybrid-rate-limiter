@@ -1,8 +1,8 @@
 package com.example.ratelimiter.core.impl;
 
-import com.example.ratelimiter.config.RateLimiterConfigSnapshot;
-import com.example.ratelimiter.config.RuntimeRateLimiterConfig;
 import com.example.ratelimiter.core.RateLimiter;
+import com.example.ratelimiter.core.snapshot.RateLimiterConfigSnapshot;
+import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterConfig;
 
 import lombok.extern.slf4j.Slf4j;
 

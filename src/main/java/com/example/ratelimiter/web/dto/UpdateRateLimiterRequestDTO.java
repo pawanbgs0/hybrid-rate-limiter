@@ -1,6 +1,7 @@
 package com.example.ratelimiter.web.dto;
 
-import com.example.ratelimiter.config.RateLimiterAlgorithm;
+
+import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;

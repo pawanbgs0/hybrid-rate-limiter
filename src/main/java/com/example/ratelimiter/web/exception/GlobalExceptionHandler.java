@@ -7,6 +7,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
+import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 
 import java.util.Arrays;
@@ -41,9 +42,9 @@ public class GlobalExceptionHandler {
 
             if (invalidFormatException.getTargetType() != null &&
                 invalidFormatException.getTargetType().isEnum() &&
-                invalidFormatException.getTargetType().equals(com.example.ratelimiter.config.RateLimiterAlgorithm.class)) {
+                invalidFormatException.getTargetType().equals(RateLimiterAlgorithm.class)) {
 
-                String allowedValues = Arrays.stream(com.example.ratelimiter.config.RateLimiterAlgorithm.values())
+                String allowedValues = Arrays.stream(RateLimiterAlgorithm.values())
                                              .map(Enum::name)
                                              .collect(Collectors.joining(", "));
 

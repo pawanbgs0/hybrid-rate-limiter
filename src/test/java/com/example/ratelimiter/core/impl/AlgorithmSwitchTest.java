@@ -1,8 +1,8 @@
 package com.example.ratelimiter.core.impl;
 
-import com.example.ratelimiter.config.RateLimiterAlgorithm;
 import com.example.ratelimiter.config.RateLimiterConfig;
-import com.example.ratelimiter.config.RateLimiterConfigConstants;
+import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
+import com.example.ratelimiter.config.constants.RateLimiterConfigConstants;
 import com.example.ratelimiter.core.impl.redis.RedisTokenBucketRateLimiter;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

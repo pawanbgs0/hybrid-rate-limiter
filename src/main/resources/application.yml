@@ -18,3 +18,16 @@ rate:
     # TOKEN_BUCKET
     capacity: 100
     refill-rate-per-second: 20
+
+  rule-based-limiter:
+    enabled: true
+    rules:
+      - name: IP_LIMIT
+        algorithm: IN_MEMORY_FIXED_WINDOW
+        window-seconds: 60
+        max-requests: 10
+
+      - name: USER_ID_LIMIT
+        algorithm: REDIS_TOKEN_BUCKET
+        capacity: 100
+        refill-rate-per-second: 1

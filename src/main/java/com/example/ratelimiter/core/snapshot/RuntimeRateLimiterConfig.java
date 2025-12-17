@@ -1,4 +1,4 @@
-package com.example.ratelimiter.config;
+package com.example.ratelimiter.core.snapshot;
 
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;

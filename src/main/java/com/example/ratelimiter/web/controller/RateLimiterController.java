@@ -4,7 +4,7 @@ import com.example.ratelimiter.core.RateLimiter;
 import com.example.ratelimiter.web.dto.PatchRateLimiterRequestDTO;
 import com.example.ratelimiter.web.dto.RateLimiterConfigResponseDTO;
 import com.example.ratelimiter.web.dto.UpdateRateLimiterRequestDTO;
-import com.example.ratelimiter.web.service.RateLimiterService;
+import com.example.ratelimiter.web.service.RateLimiterServiceWeb;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class RateLimiterController {
 
     private final RateLimiter rateLimiter;
-    private final RateLimiterService rateLimiterService;
+    private final RateLimiterServiceWeb rateLimiterService;
 
     @GetMapping("/limits/{key}")
     public ResponseEntity<String> checkRateLimit(@PathVariable String key) {

@@ -1,10 +1,10 @@
 package com.example.ratelimiter.core.impl.redis;
 
-import com.example.ratelimiter.config.RateLimiterAlgorithm;
-import com.example.ratelimiter.config.RateLimiterConfigConstants;
-import com.example.ratelimiter.config.RateLimiterConfigSnapshot;
-import com.example.ratelimiter.config.RuntimeRateLimiterConfig;
+import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
+import com.example.ratelimiter.config.constants.RateLimiterConfigConstants;
 import com.example.ratelimiter.core.RateLimiter;
+import com.example.ratelimiter.core.snapshot.RateLimiterConfigSnapshot;
+import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterConfig;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

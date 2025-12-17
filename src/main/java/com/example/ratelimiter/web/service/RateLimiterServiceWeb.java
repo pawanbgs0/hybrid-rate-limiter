@@ -1,7 +1,7 @@
 package com.example.ratelimiter.web.service;
 
-import com.example.ratelimiter.config.RateLimiterConfigSnapshot;
-import com.example.ratelimiter.config.RuntimeRateLimiterConfig;
+import com.example.ratelimiter.core.snapshot.RateLimiterConfigSnapshot;
+import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterConfig;
 import com.example.ratelimiter.web.dto.PatchRateLimiterRequestDTO;
 import com.example.ratelimiter.web.dto.RateLimiterConfigResponseDTO;
 import com.example.ratelimiter.web.dto.UpdateRateLimiterRequestDTO;
@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class RateLimiterService {
+public class RateLimiterServiceWeb {
 
     private final RuntimeRateLimiterConfig runtimeConfig;
 
