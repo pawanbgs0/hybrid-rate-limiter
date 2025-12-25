@@ -2,9 +2,9 @@ package com.example.ratelimiter.web.service;
 
 import com.example.ratelimiter.core.snapshot.RateLimiterConfigSnapshot;
 import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterConfig;
-import com.example.ratelimiter.web.dto.PatchRateLimiterRequestDTO;
-import com.example.ratelimiter.web.dto.RateLimiterConfigResponseDTO;
-import com.example.ratelimiter.web.dto.UpdateRateLimiterRequestDTO;
+import com.example.ratelimiter.web.dto.global.PatchRateLimiterRequestDTO;
+import com.example.ratelimiter.web.dto.global.RateLimiterConfigResponseDTO;
+import com.example.ratelimiter.web.dto.global.UpdateRateLimiterRequestDTO;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

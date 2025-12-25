@@ -11,9 +11,11 @@ import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterConfig;
 import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterRule;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @RequiredArgsConstructor
 @Component
+@Slf4j
 public class RateLimiterService {
 
     private final RateLimiter globalLimiter;
@@ -27,12 +29,14 @@ public class RateLimiterService {
 
         // Rate limiter is disabled globally
         if (!globalConfig.snapshot().enabled()) {
+            log.info("Global rate limiting is disabled. Allowing all requests.");
             return globalNoOpLimiter.isAllowed(null);
         }
 
         // global limiter only
         if (!ruleConfig.snapshot().enabled()) {
             String key = globalKeyResolver.resolve(ctx, null);
+            log.debug("Applying global rate limiter with key: {}", key);
             return globalLimiter.isAllowed(key);
         }
 

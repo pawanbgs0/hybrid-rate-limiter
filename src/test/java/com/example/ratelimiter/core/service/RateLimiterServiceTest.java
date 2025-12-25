@@ -1,0 +1,203 @@
+package com.example.ratelimiter.core.service;
+
+import com.example.ratelimiter.core.RateLimitContext;
+import com.example.ratelimiter.core.RateLimiter;
+import com.example.ratelimiter.core.engine.RateLimiterEngine;
+import com.example.ratelimiter.core.impl.NoOpRateLimiter;
+import com.example.ratelimiter.core.key.impl.GlobalKeyResolver;
+import com.example.ratelimiter.core.snapshot.RateLimiterConfigSnapshot;
+import com.example.ratelimiter.core.snapshot.RateLimiterRuleSnapshot;
+import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterConfig;
+import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterRule;
+
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+
+class RateLimiterServiceTest {
+
+    private RateLimiterService service;
+
+    private RateLimiter globalLimiter;
+    private NoOpRateLimiter noOpLimiter;
+    private RateLimiterEngine ruleEngine;
+    private RuntimeRateLimiterConfig globalConfig;
+    private RuntimeRateLimiterRule ruleConfig;
+    private GlobalKeyResolver globalKeyResolver;
+
+    @BeforeEach
+    void setup() {
+        globalLimiter = Mockito.mock(RateLimiter.class);
+        noOpLimiter = Mockito.mock(NoOpRateLimiter.class);
+        ruleEngine = Mockito.mock(RateLimiterEngine.class);
+        globalConfig = Mockito.mock(RuntimeRateLimiterConfig.class);
+        ruleConfig = Mockito.mock(RuntimeRateLimiterRule.class);
+        globalKeyResolver = new GlobalKeyResolver();
+
+        service = new RateLimiterService(
+                globalLimiter,
+                noOpLimiter,
+                ruleEngine,
+                globalConfig,
+                ruleConfig,
+                globalKeyResolver);
+    }
+
+    @Test
+    void testNoOpWhenGlobalDisabled() {
+        RateLimitContext ctx = new RateLimitContext("p", "1.1.1.1", "user1", "/api", "GET");
+
+        RateLimiterConfigSnapshot snapshot = Mockito.mock(RateLimiterConfigSnapshot.class);
+        Mockito.when(globalConfig.snapshot()).thenReturn(snapshot);
+        Mockito.when(snapshot.enabled()).thenReturn(false);
+
+        Mockito.when(noOpLimiter.isAllowed(null)).thenReturn(true);
+
+        boolean allowed = service.allow(ctx);
+        assertTrue(allowed);
+
+        Mockito.verify(noOpLimiter).isAllowed(null);
+        Mockito.verifyNoInteractions(globalLimiter);
+        Mockito.verifyNoInteractions(ruleEngine);
+    }
+
+    @Test
+    void testGlobalLimiterOnlyWhenRuleDisabled() {
+        RateLimitContext ctx = new RateLimitContext("p", "1.1.1.1", "user1", "/api", "GET");
+
+        RateLimiterConfigSnapshot globalSnapshot = Mockito.mock(RateLimiterConfigSnapshot.class);
+        Mockito.when(globalConfig.snapshot()).thenReturn(globalSnapshot);
+        Mockito.when(globalSnapshot.enabled()).thenReturn(true);
+
+        RateLimiterRuleSnapshot ruleSnapshot = Mockito.mock(RateLimiterRuleSnapshot.class);
+        Mockito.when(ruleConfig.snapshot()).thenReturn(ruleSnapshot);
+        Mockito.when(ruleSnapshot.enabled()).thenReturn(false);
+
+        Mockito.when(globalLimiter.isAllowed(Mockito.anyString())).thenReturn(true);
+
+        boolean allowed = service.allow(ctx);
+        assertTrue(allowed);
+
+        Mockito.verify(globalLimiter).isAllowed("global:1.1.1.1");
+        Mockito.verifyNoInteractions(noOpLimiter);
+        Mockito.verifyNoInteractions(ruleEngine);
+    }
+
+    @Test
+    void testRuleEngineCalledWhenRuleEnabled() {
+        RateLimitContext ctx = new RateLimitContext("p", "1.1.1.1", "user1", "/api", "GET");
+
+        RateLimiterConfigSnapshot globalSnapshot = Mockito.mock(RateLimiterConfigSnapshot.class);
+        Mockito.when(globalConfig.snapshot()).thenReturn(globalSnapshot);
+        Mockito.when(globalSnapshot.enabled()).thenReturn(true);
+
+        RateLimiterRuleSnapshot ruleSnapshot = Mockito.mock(RateLimiterRuleSnapshot.class);
+        Mockito.when(ruleConfig.snapshot()).thenReturn(ruleSnapshot);
+        Mockito.when(ruleSnapshot.enabled()).thenReturn(true);
+
+        Mockito.when(ruleEngine.allow(ctx)).thenReturn(true);
+
+        boolean allowed = service.allow(ctx);
+        assertTrue(allowed);
+
+        Mockito.verify(ruleEngine).allow(ctx);
+        Mockito.verifyNoInteractions(globalLimiter);
+        Mockito.verifyNoInteractions(noOpLimiter);
+    }
+
+    @Test
+    void testBlockFromRuleEngine() {
+        RateLimitContext ctx = new RateLimitContext("p", "1.1.1.1", "user1", "/api", "GET");
+
+        RateLimiterConfigSnapshot globalSnapshot = Mockito.mock(RateLimiterConfigSnapshot.class);
+        Mockito.when(globalConfig.snapshot()).thenReturn(globalSnapshot);
+        Mockito.when(globalSnapshot.enabled()).thenReturn(true);
+
+        RateLimiterRuleSnapshot ruleSnapshot = Mockito.mock(RateLimiterRuleSnapshot.class);
+        Mockito.when(ruleConfig.snapshot()).thenReturn(ruleSnapshot);
+        Mockito.when(ruleSnapshot.enabled()).thenReturn(true);
+
+        Mockito.when(ruleEngine.allow(ctx)).thenReturn(false);
+
+        boolean allowed = service.allow(ctx);
+        assertFalse(allowed);
+
+        Mockito.verify(ruleEngine).allow(ctx);
+    }
+
+    @Test
+    void testAllow_GlobalDisabled() {
+        RateLimitContext ctx = new RateLimitContext("p", "ip", "u", "/path", "GET");
+
+        RateLimiterConfigSnapshot snapshot = Mockito.mock(RateLimiterConfigSnapshot.class);
+        Mockito.when(globalConfig.snapshot()).thenReturn(snapshot);
+        Mockito.when(snapshot.enabled()).thenReturn(false);
+
+        Mockito.when(noOpLimiter.isAllowed(null)).thenReturn(true);
+
+        boolean allowed = service.allow(ctx);
+        assertTrue(allowed);
+    }
+
+    @Test
+    void testAllow_GlobalOnly_NoRules() {
+        RateLimitContext ctx = new RateLimitContext("p", "ip", "u", "/path", "GET");
+
+        RateLimiterConfigSnapshot globalSnapshot = Mockito.mock(RateLimiterConfigSnapshot.class);
+        Mockito.when(globalConfig.snapshot()).thenReturn(globalSnapshot);
+        Mockito.when(globalSnapshot.enabled()).thenReturn(true);
+
+        RateLimiterRuleSnapshot ruleSnapshot = Mockito.mock(RateLimiterRuleSnapshot.class);
+        Mockito.when(ruleConfig.snapshot()).thenReturn(ruleSnapshot);
+        Mockito.when(ruleSnapshot.enabled()).thenReturn(false);
+
+        Mockito.when(globalLimiter.isAllowed(Mockito.anyString())).thenReturn(true);
+
+        boolean allowed = service.allow(ctx);
+        assertTrue(allowed);
+    }
+
+    @Test
+    void testAllow_RuleBased() {
+        RateLimitContext ctx = new RateLimitContext("p", "ip", "u", "/path", "GET");
+
+        RateLimiterConfigSnapshot globalSnapshot = Mockito.mock(RateLimiterConfigSnapshot.class);
+        Mockito.when(globalConfig.snapshot()).thenReturn(globalSnapshot);
+        Mockito.when(globalSnapshot.enabled()).thenReturn(true);
+
+        RateLimiterRuleSnapshot ruleSnapshot = Mockito.mock(RateLimiterRuleSnapshot.class);
+        Mockito.when(ruleConfig.snapshot()).thenReturn(ruleSnapshot);
+        Mockito.when(ruleSnapshot.enabled()).thenReturn(true);
+
+        Mockito.when(ruleEngine.allow(ctx)).thenReturn(true);
+
+        boolean allowed = service.allow(ctx);
+        assertTrue(allowed);
+
+        Mockito.verify(ruleEngine).allow(ctx);
+    }
+
+    @Test
+    void testBlock_RuleBased() {
+        RateLimitContext ctx = new RateLimitContext("p", "ip", "u", "/path", "GET");
+
+        RateLimiterConfigSnapshot globalSnapshot = Mockito.mock(RateLimiterConfigSnapshot.class);
+        Mockito.when(globalConfig.snapshot()).thenReturn(globalSnapshot);
+        Mockito.when(globalSnapshot.enabled()).thenReturn(true);
+
+        RateLimiterRuleSnapshot ruleSnapshot = Mockito.mock(RateLimiterRuleSnapshot.class);
+        Mockito.when(ruleConfig.snapshot()).thenReturn(ruleSnapshot);
+        Mockito.when(ruleSnapshot.enabled()).thenReturn(true);
+
+        Mockito.when(ruleEngine.allow(ctx)).thenReturn(false);
+
+        boolean allowed = service.allow(ctx);
+        assertFalse(allowed);
+
+        Mockito.verify(ruleEngine).allow(ctx);
+    }
+
+}

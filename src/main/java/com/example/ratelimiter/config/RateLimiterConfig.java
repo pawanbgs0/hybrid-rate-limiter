@@ -30,7 +30,6 @@ public class RateLimiterConfig {
 
     @Bean
     public NoOpRateLimiter noOpRateLimiter() {
-        log.info("Initializing NoOpRateLimiter (rate limiting disabled)");
         return new NoOpRateLimiter();
     }
 

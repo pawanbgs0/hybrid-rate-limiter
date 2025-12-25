@@ -1,4 +1,4 @@
-package com.example.ratelimiter.web.dto;
+package com.example.ratelimiter.web.dto.global;
 
 
 import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;

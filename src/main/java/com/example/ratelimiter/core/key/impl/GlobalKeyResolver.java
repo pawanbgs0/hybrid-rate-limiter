@@ -11,7 +11,9 @@ public class GlobalKeyResolver implements RateLimitKeyResolver {
 
     @Override
     public String resolve(RateLimitContext context, RateLimiterRuleConfig rule) {
-        // user_id, principal, api path etc. are ignored for global key
+        if (context.getIp() == null || context.getIp().isBlank()) {
+            throw new IllegalArgumentException("IP is required for GLOBAL rate limiting");
+        }
         return "global:" + context.getIp();
     }
 }
