@@ -23,7 +23,7 @@ class RuleBasedKeyResolverTest {
     @Test
     void testResolveUserKey() {
         RateLimitContext ctx =
-                new RateLimitContext("principal", "1.2.3.4", "user123", "/api", "GET");
+            new RateLimitContext("principal", "1.2.3.4", "user123", "/api", "GET");
 
         RateLimiterRuleConfig rule = RateLimiterRuleConfig.builder()
                 .name("USER_LIMIT")
@@ -33,10 +33,13 @@ class RuleBasedKeyResolverTest {
                 .refillRatePerSecond(1.0)
                 .build();
 
-        String key = resolver.resolve(ctx, rule);
+        RateLimitScope scope = resolver.resolve(ctx, rule);
 
-        assertEquals("USER:user123:USER_LIMIT", key);
+        assertEquals("USER_LIMIT", scope.ruleName());
+        assertEquals("user123", scope.resolvedKey());
     }
+
+
 
     @Test
     void testResolveIpKey() {
@@ -51,9 +54,11 @@ class RuleBasedKeyResolverTest {
                 .maxRequests(100)
                 .build();
 
-        String key = resolver.resolve(ctx, rule);
+        RateLimitScope scope = resolver.resolve(ctx, rule);
 
-        assertEquals("IP:1.2.3.4:IP_LIMIT", key);
+        assertEquals("IP_LIMIT", scope.ruleName());
+        assertEquals("1.2.3.4", scope.resolvedKey());
+
     }
 
     @Test

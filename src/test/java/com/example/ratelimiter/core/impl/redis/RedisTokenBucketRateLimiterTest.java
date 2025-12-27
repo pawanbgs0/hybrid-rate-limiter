@@ -3,6 +3,7 @@ package com.example.ratelimiter.core.impl.redis;
 import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
 import com.example.ratelimiter.config.constants.RateLimiterConfigConstants;
 import com.example.ratelimiter.core.RateLimiter;
+import com.example.ratelimiter.core.key.RateLimitScope;
 import com.example.ratelimiter.core.snapshot.RateLimiterConfigSnapshot;
 import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterConfig;
 
@@ -59,11 +60,13 @@ class RedisTokenBucketRateLimiterTest {
         );
 
         RuntimeRateLimiterConfig runtimeConfig = new RuntimeRateLimiterConfig(snapshot);
+        RedisRateLimitKeyFactory keyFactory = new RedisRateLimitKeyFactory();
 
         limiter = new RedisTokenBucketRateLimiter(
             runtimeConfig,
             redisTemplate,
-            tokenBucketScript()
+            tokenBucketScript(),
+            keyFactory
         );
     }
 
@@ -120,9 +123,10 @@ class RedisTokenBucketRateLimiterTest {
     @Test
     void doesNotAllowMoreThanCapacity() {
         int allowed = 0;
+        RateLimitScope scope = new RateLimitScope("test-rule", "user-capacity");
 
         for (int i = 0; i < 10; i++) {
-            if (limiter.isAllowed("user-capacity")) {
+            if (limiter.isAllowed(scope)) {
                 allowed++;
             }
         }
@@ -132,19 +136,19 @@ class RedisTokenBucketRateLimiterTest {
 
     @Test
     void allowsRefillAfterTimePasses() throws InterruptedException {
-        String key = "user-refill";
+        RateLimitScope scope = new RateLimitScope("test-rule", "user-refill");
 
         // Drain bucket
         for (int i = 0; i < 5; i++) {
-            assertTrue(limiter.isAllowed(key));
+            assertTrue(limiter.isAllowed(scope));
         }
 
         // Bucket empty
-        assertTrue(!limiter.isAllowed(key));
+        assertTrue(!limiter.isAllowed(scope));
 
         // Wait for 1 token (1 second)
         Thread.sleep(1100);
 
-        assertTrue(limiter.isAllowed(key));
+        assertTrue(limiter.isAllowed(scope));
     }
 }

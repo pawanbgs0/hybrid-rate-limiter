@@ -5,6 +5,7 @@ import com.example.ratelimiter.core.impl.DynamicRateLimiter;
 import com.example.ratelimiter.core.impl.InMemoryFixedWindowRateLimiter;
 import com.example.ratelimiter.core.impl.InMemoryTokenBucketRateLimiter;
 import com.example.ratelimiter.core.impl.NoOpRateLimiter;
+import com.example.ratelimiter.core.impl.redis.RedisRateLimitKeyFactory;
 import com.example.ratelimiter.core.impl.redis.RedisTokenBucketRateLimiter;
 import com.example.ratelimiter.core.registry.RateLimiterRegistry;
 import com.example.ratelimiter.core.snapshot.RateLimiterConfigSnapshot;
@@ -61,8 +62,9 @@ public class RateLimiterConfig {
     public RedisTokenBucketRateLimiter redisTokenBucketRateLimiter(
             RuntimeRateLimiterConfig runtimeConfig,
             RedisTemplate<String, Object> redisTemplate,
-            DefaultRedisScript<Long> tokenBucketScript) {
-        return new RedisTokenBucketRateLimiter(runtimeConfig, redisTemplate, tokenBucketScript);
+            DefaultRedisScript<Long> tokenBucketScript,
+            RedisRateLimitKeyFactory redisRateLimitKeyFactory) {
+        return new RedisTokenBucketRateLimiter(runtimeConfig, redisTemplate, tokenBucketScript, redisRateLimitKeyFactory);
     }
 
     @Bean

@@ -10,6 +10,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 
 import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
+import com.example.ratelimiter.core.key.RateLimitScope;
 import com.example.ratelimiter.core.snapshot.RateLimiterConfigSnapshot;
 import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterConfig;
 
@@ -34,41 +35,45 @@ class InMemoryFixedWindowRateLimiterTest {
     @Test
     @DisplayName("Should allow requests up to the limit")
     void shouldAllowRequestsWithinLimit() {
-        assertThat(limiter.isAllowed("user1")).isTrue();
-        assertThat(limiter.isAllowed("user1")).isTrue();
-        assertThat(limiter.isAllowed("user1")).isTrue();
-        assertThat(limiter.isAllowed("user1")).isTrue();
-        assertThat(limiter.isAllowed("user1")).isTrue();
+        RateLimitScope scope1 = new RateLimitScope("test-rule", "user1");
+        assertThat(limiter.isAllowed(scope1)).isTrue();
+        assertThat(limiter.isAllowed(scope1)).isTrue();
+        assertThat(limiter.isAllowed(scope1)).isTrue();
+        assertThat(limiter.isAllowed(scope1)).isTrue();
+        assertThat(limiter.isAllowed(scope1)).isTrue();
 
-        assertThat(limiter.isAllowed("user1")).isFalse();
+        assertThat(limiter.isAllowed(scope1)).isFalse();
     }
 
     @Test
     @DisplayName("Should reset counter after time window passes")
     void shouldResetAfterWindow() throws InterruptedException {
+        RateLimitScope scope1 = new RateLimitScope("test-rule", "user1");
         for (int i = 0; i < 5; i++) {
-            limiter.isAllowed("user1");
+            limiter.isAllowed(scope1);
         }
-        assertThat(limiter.isAllowed("user1")).isFalse();
+        assertThat(limiter.isAllowed(scope1)).isFalse();
 
         TimeUnit.SECONDS.sleep(3);
 
-        assertThat(limiter.isAllowed("user1")).isTrue();
+        assertThat(limiter.isAllowed(scope1)).isTrue();
     }
 
     @Test
     @DisplayName("Different keys should have independent limits")
     void differentKeysAreIndependent() {
+        RateLimitScope scopeAlice = new RateLimitScope("test-rule", "alice");
+        RateLimitScope scopeBob = new RateLimitScope("test-rule", "bob");
         for (int i = 0; i < 5; i++) {
-            assertThat(limiter.isAllowed("alice")).isTrue();
+            assertThat(limiter.isAllowed(scopeAlice)).isTrue();
         }
 
         for (int i = 0; i < 4; i++) {
-            assertThat(limiter.isAllowed("bob")).isTrue();
+            assertThat(limiter.isAllowed(scopeBob)).isTrue();
         }
 
-        assertThat(limiter.isAllowed("alice")).isFalse();
-        assertThat(limiter.isAllowed("bob")).isTrue();
+        assertThat(limiter.isAllowed(scopeAlice)).isFalse();
+        assertThat(limiter.isAllowed(scopeBob)).isTrue();
     }
 
     @Test
@@ -77,11 +82,12 @@ class InMemoryFixedWindowRateLimiterTest {
         int threadCount = 20;
         ExecutorService executor = Executors.newFixedThreadPool(threadCount);
         CountDownLatch latch = new CountDownLatch(threadCount);
+        RateLimitScope scope = new RateLimitScope("test-rule", "concurrent-user");
 
         for (int i = 0; i < threadCount; i++) {
             executor.submit(() -> {
                 for (int j = 0; j < 10; j++) {
-                    limiter.isAllowed("concurrent-user");
+                    limiter.isAllowed(scope);
                 }
                 latch.countDown();
             });

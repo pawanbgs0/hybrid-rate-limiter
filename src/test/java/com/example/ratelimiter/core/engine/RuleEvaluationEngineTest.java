@@ -4,6 +4,7 @@ import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
 import com.example.ratelimiter.config.rule.RateLimiterRuleConfig;
 import com.example.ratelimiter.core.RateLimitContext;
 import com.example.ratelimiter.core.RateLimiter;
+import com.example.ratelimiter.core.key.RateLimitScope;
 import com.example.ratelimiter.core.key.impl.RuleBasedKeyResolver;
 import com.example.ratelimiter.core.registry.RateLimiterRegistry;
 import com.example.ratelimiter.core.snapshot.RateLimiterRuleSnapshot;
@@ -40,6 +41,8 @@ class RateLimiterEngineTest {
 
         RateLimiterRuleConfig rule1 = Mockito.mock(RateLimiterRuleConfig.class);
         RateLimiterRuleConfig rule2 = Mockito.mock(RateLimiterRuleConfig.class);
+        RateLimitScope scope1 = new RateLimitScope("rule1", "key1");
+        RateLimitScope scope2 = new RateLimitScope("rule2", "key2");
 
         Mockito.when(rule1.getAlgorithm())
                 .thenReturn(RateLimiterAlgorithm.IN_MEMORY_FIXED_WINDOW);
@@ -50,8 +53,8 @@ class RateLimiterEngineTest {
         Mockito.when(runtimeRules.snapshot()).thenReturn(snapshot);
         Mockito.when(snapshot.rules()).thenReturn(List.of(rule1, rule2));
 
-        Mockito.when(keyResolver.resolve(ctx, rule1)).thenReturn("key1");
-        Mockito.when(keyResolver.resolve(ctx, rule2)).thenReturn("key2");
+        Mockito.when(keyResolver.resolve(ctx, rule1)).thenReturn(scope1);
+        Mockito.when(keyResolver.resolve(ctx, rule2)).thenReturn(scope2);
 
         RateLimiter limiter1 = Mockito.mock(RateLimiter.class);
         RateLimiter limiter2 = Mockito.mock(RateLimiter.class);
@@ -61,15 +64,15 @@ class RateLimiterEngineTest {
         Mockito.when(registry.get(RateLimiterAlgorithm.IN_MEMORY_TOKEN_BUCKET))
                 .thenReturn(limiter2);
 
-        Mockito.when(limiter1.isAllowed("key1")).thenReturn(true);
-        Mockito.when(limiter2.isAllowed("key2")).thenReturn(true);
+        Mockito.when(limiter1.isAllowed(scope1)).thenReturn(true);
+        Mockito.when(limiter2.isAllowed(scope2)).thenReturn(true);
 
         boolean allowed = engine.allow(ctx);
 
         assertTrue(allowed);
 
-        Mockito.verify(limiter1).isAllowed("key1");
-        Mockito.verify(limiter2).isAllowed("key2");
+        Mockito.verify(limiter1).isAllowed(scope1);
+        Mockito.verify(limiter2).isAllowed(scope2);
     }
 
     @Test
@@ -84,13 +87,16 @@ class RateLimiterEngineTest {
                 .thenReturn(RateLimiterAlgorithm.IN_MEMORY_FIXED_WINDOW);
         Mockito.when(rule2.getAlgorithm())
                 .thenReturn(RateLimiterAlgorithm.IN_MEMORY_TOKEN_BUCKET);
+        
+        RateLimitScope scope1 = new RateLimitScope("rule1", "key1");
+        RateLimitScope scope2 = new RateLimitScope("rule2", "key2");
 
         RateLimiterRuleSnapshot snapshot = Mockito.mock(RateLimiterRuleSnapshot.class);
         Mockito.when(runtimeRules.snapshot()).thenReturn(snapshot);
         Mockito.when(snapshot.rules()).thenReturn(List.of(rule1, rule2));
 
-        Mockito.when(keyResolver.resolve(ctx, rule1)).thenReturn("key1");
-        Mockito.when(keyResolver.resolve(ctx, rule2)).thenReturn("key2");
+        Mockito.when(keyResolver.resolve(ctx, rule1)).thenReturn(scope1);
+        Mockito.when(keyResolver.resolve(ctx, rule2)).thenReturn(scope2);
 
         RateLimiter limiter1 = Mockito.mock(RateLimiter.class);
         RateLimiter limiter2 = Mockito.mock(RateLimiter.class);
@@ -100,15 +106,15 @@ class RateLimiterEngineTest {
         Mockito.when(registry.get(RateLimiterAlgorithm.IN_MEMORY_TOKEN_BUCKET))
                 .thenReturn(limiter2);
 
-        Mockito.when(limiter1.isAllowed("key1")).thenReturn(true);
-        Mockito.when(limiter2.isAllowed("key2")).thenReturn(false);
+        Mockito.when(limiter1.isAllowed(scope1)).thenReturn(true);
+        Mockito.when(limiter2.isAllowed(scope2)).thenReturn(false);
 
         boolean allowed = engine.allow(ctx);
 
         assertFalse(allowed);
 
-        Mockito.verify(limiter1).isAllowed("key1");
-        Mockito.verify(limiter2).isAllowed("key2");
+        Mockito.verify(limiter1).isAllowed(scope1);
+        Mockito.verify(limiter2).isAllowed(scope2);
     }
 
     @Test

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
 import com.example.ratelimiter.core.RateLimiter;
+import com.example.ratelimiter.core.key.RateLimitScope;
 import com.example.ratelimiter.core.snapshot.RateLimiterConfigSnapshot;
 import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterConfig;
 
@@ -38,9 +39,10 @@ class InMemoryTokenBucketRateLimiterTest {
     @DisplayName("Should not allow more than capacity immediately")
     void doesNotAllowMoreThanCapacity() {
         int allowed = 0;
+        RateLimitScope scope = new RateLimitScope("test-rule", "user-capacity");
 
         for (int i = 0; i < 10; i++) {
-            if (limiter.isAllowed("user-capacity")) {
+            if (limiter.isAllowed(scope)) {
                 allowed++;
             }
         }
@@ -53,21 +55,22 @@ class InMemoryTokenBucketRateLimiterTest {
     @DisplayName("Should allow refill after some time passes")
     void allowsRefillAfterTimePasses() throws InterruptedException {
         String key = "user-refill";
+        RateLimitScope scope = new RateLimitScope("test-rule", key);
 
         // Consume full bucket
         for (int i = 0; i < 5; i++) {
-            assertTrue(limiter.isAllowed(key),
+            assertTrue(limiter.isAllowed(scope),
                     "Initial requests should be allowed");
         }
 
         // Bucket empty
-        assertTrue(!limiter.isAllowed(key),
+        assertTrue(!limiter.isAllowed(scope),
                 "Request should be blocked when bucket is empty");
 
         // Wait > 1 second to refill at least 1 token
         Thread.sleep(1200);
 
-        assertTrue(limiter.isAllowed(key),
+        assertTrue(limiter.isAllowed(scope),
                 "Token should be refilled after sufficient wait");
     }
 
@@ -76,13 +79,15 @@ class InMemoryTokenBucketRateLimiterTest {
     void multipleUsersHaveSeparateBuckets() {
         String user1 = "alice";
         String user2 = "bob";
+        RateLimitScope scope1 = new RateLimitScope("test-rule", user1);
+        RateLimitScope scope2 = new RateLimitScope("test-rule", user2);
 
         for (int i = 0; i < 5; i++) {
-            assertTrue(limiter.isAllowed(user1));
-            assertTrue(limiter.isAllowed(user2));
+            assertTrue(limiter.isAllowed(scope1));
+            assertTrue(limiter.isAllowed(scope2));
         }
 
-        assertTrue(!limiter.isAllowed(user1));
-        assertTrue(!limiter.isAllowed(user2));
+        assertTrue(!limiter.isAllowed(scope1));
+        assertTrue(!limiter.isAllowed(scope2));
     }
 }

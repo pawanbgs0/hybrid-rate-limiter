@@ -4,6 +4,8 @@ import com.example.ratelimiter.config.RateLimiterConfig;
 import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
 import com.example.ratelimiter.config.constants.RateLimiterConfigConstants;
 import com.example.ratelimiter.core.impl.redis.RedisTokenBucketRateLimiter;
+import com.example.ratelimiter.core.key.RateLimitScope;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -34,11 +36,12 @@ class AlgorithmSwitchTest {
 
     @Test
     void delegatesToCorrectLimiter() {
-        when(redisTokenBucket.isAllowed("test-key")).thenReturn(true);
+        RateLimitScope scope = new RateLimitScope("test-rule", "test-key");
+        when(redisTokenBucket.isAllowed(scope)).thenReturn(true);
 
-        assertTrue(rateLimiter.isAllowed("test-key"));
+        assertTrue(rateLimiter.isAllowed(scope));
 
-        verify(redisTokenBucket, times(1)).isAllowed("test-key");
+        verify(redisTokenBucket, times(1)).isAllowed(scope);
         verify(fixedWindow, never()).isAllowed(any());
         verify(tokenBucket, never()).isAllowed(any());
     }

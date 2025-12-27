@@ -5,6 +5,7 @@ import org.springframework.stereotype.Component;
 import com.example.ratelimiter.config.rule.RateLimiterRuleConfig;
 import com.example.ratelimiter.core.RateLimitContext;
 import com.example.ratelimiter.core.RateLimiter;
+import com.example.ratelimiter.core.key.RateLimitScope;
 import com.example.ratelimiter.core.key.impl.RuleBasedKeyResolver;
 import com.example.ratelimiter.core.registry.RateLimiterRegistry;
 import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterRule;
@@ -23,13 +24,11 @@ public class RateLimiterEngine {
 
         for (RateLimiterRuleConfig rule : runtimeRules.snapshot().rules()) {
 
-            String key = ruleBasedKeyResolver.resolve(
-                    context,
-                    rule);
+            RateLimitScope scope = ruleBasedKeyResolver.resolve(context, rule);
 
             RateLimiter limiter = limiterRegistry.get(rule.getAlgorithm());
 
-            if (!limiter.isAllowed(key)) {
+            if (!limiter.isAllowed(scope)) {
                 return false;
             }
         }

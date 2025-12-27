@@ -6,6 +6,7 @@ import com.example.ratelimiter.core.RateLimitContext;
 import com.example.ratelimiter.core.RateLimiter;
 import com.example.ratelimiter.core.engine.RateLimiterEngine;
 import com.example.ratelimiter.core.impl.NoOpRateLimiter;
+import com.example.ratelimiter.core.key.RateLimitScope;
 import com.example.ratelimiter.core.key.impl.GlobalKeyResolver;
 import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterConfig;
 import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterRule;
@@ -23,7 +24,6 @@ public class RateLimiterService {
     private final RateLimiterEngine ruleEngine;
     private final RuntimeRateLimiterConfig globalConfig;
     private final RuntimeRateLimiterRule ruleConfig;
-    private final GlobalKeyResolver globalKeyResolver;
 
     public boolean allow(RateLimitContext ctx) {
 
@@ -35,9 +35,9 @@ public class RateLimiterService {
 
         // global limiter only
         if (!ruleConfig.snapshot().enabled()) {
-            String key = globalKeyResolver.resolve(ctx, null);
-            log.debug("Applying global rate limiter with key: {}", key);
-            return globalLimiter.isAllowed(key);
+            RateLimitScope globalScope = RateLimitScope.global(ctx.getIp());
+            log.debug("Applying global rate limiter with scope: {}", globalScope);
+            return globalLimiter.isAllowed(globalScope);
         }
 
         // rule-based limiter

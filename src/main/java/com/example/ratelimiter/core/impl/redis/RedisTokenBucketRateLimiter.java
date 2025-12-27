@@ -1,6 +1,7 @@
 package com.example.ratelimiter.core.impl.redis;
 
 import com.example.ratelimiter.core.RateLimiter;
+import com.example.ratelimiter.core.key.RateLimitScope;
 import com.example.ratelimiter.core.snapshot.RateLimiterConfigSnapshot;
 import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterConfig;
 
@@ -20,9 +21,10 @@ public class RedisTokenBucketRateLimiter implements RateLimiter {
     private final RuntimeRateLimiterConfig runtimeConfig;
     private final RedisTemplate<String, Object> redisTemplate;
     private final DefaultRedisScript<Long> script;
+    private final RedisRateLimitKeyFactory redisRateLimitKeyFactory;
 
     @Override
-    public boolean isAllowed(String key) {
+    public boolean isAllowed(RateLimitScope scope) {
 
         RateLimiterConfigSnapshot config = runtimeConfig.snapshot();
 
@@ -32,7 +34,7 @@ public class RedisTokenBucketRateLimiter implements RateLimiter {
 
         log.info("Using RedisTokenBucketRateLimiter");
 
-        String redisKey = "ratelimit:" + key;
+        String redisKey = redisRateLimitKeyFactory.tokenKey(scope);
         long now = System.currentTimeMillis();
 
         Long result = redisTemplate.execute(

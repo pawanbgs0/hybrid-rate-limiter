@@ -1,6 +1,7 @@
 package com.example.ratelimiter.core.impl;
 
 import com.example.ratelimiter.core.RateLimiter;
+import com.example.ratelimiter.core.key.RateLimitScope;
 import com.example.ratelimiter.core.snapshot.RateLimiterConfigSnapshot;
 import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterConfig;
 
@@ -16,7 +17,7 @@ public class DynamicRateLimiter implements RateLimiter {
     private final RateLimiter redisTokenBucket;
 
     @Override
-    public boolean isAllowed(String key) {
+    public boolean isAllowed(RateLimitScope scope) {
 
         RateLimiterConfigSnapshot config = runtimeConfig.snapshot();
 
@@ -29,9 +30,9 @@ public class DynamicRateLimiter implements RateLimiter {
         }
 
         return switch (config.algorithm()) {
-            case IN_MEMORY_FIXED_WINDOW -> fixedWindow.isAllowed(key);
-            case IN_MEMORY_TOKEN_BUCKET -> tokenBucket.isAllowed(key);
-            case REDIS_TOKEN_BUCKET -> redisTokenBucket.isAllowed(key);
+            case IN_MEMORY_FIXED_WINDOW -> fixedWindow.isAllowed(scope);
+            case IN_MEMORY_TOKEN_BUCKET -> tokenBucket.isAllowed(scope);
+            case REDIS_TOKEN_BUCKET -> redisTokenBucket.isAllowed(scope);
         };
     }
 }

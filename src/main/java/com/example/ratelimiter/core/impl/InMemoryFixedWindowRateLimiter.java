@@ -1,6 +1,7 @@
 package com.example.ratelimiter.core.impl;
 
 import com.example.ratelimiter.core.RateLimiter;
+import com.example.ratelimiter.core.key.RateLimitScope;
 import com.example.ratelimiter.core.snapshot.RateLimiterConfigSnapshot;
 import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterConfig;
 
@@ -18,7 +19,7 @@ public class InMemoryFixedWindowRateLimiter implements RateLimiter {
     }
 
     @Override
-    public boolean isAllowed(String key) {
+    public boolean isAllowed(RateLimitScope scope) {
 
         RateLimiterConfigSnapshot config = runtimeConfig.snapshot();
 
@@ -29,6 +30,8 @@ public class InMemoryFixedWindowRateLimiter implements RateLimiter {
         log.info("Using InMemoryFixedWindowRateLimiter");
 
         long now = System.currentTimeMillis() / 1000;
+
+        String key = scope.ruleName() + ":" + scope.resolvedKey();
 
         RequestData data = requestMap.computeIfAbsent(
             key,
