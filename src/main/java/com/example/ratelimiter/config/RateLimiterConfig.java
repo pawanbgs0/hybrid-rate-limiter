@@ -10,6 +10,7 @@ import com.example.ratelimiter.core.impl.redis.RedisTokenBucketRateLimiter;
 import com.example.ratelimiter.core.registry.RateLimiterRegistry;
 import com.example.ratelimiter.core.snapshot.RateLimiterConfigSnapshot;
 import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterConfig;
+import com.example.ratelimiter.metrics.RateLimiterMetrics;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -49,13 +50,13 @@ public class RateLimiterConfig {
     }
 
     @Bean
-    public InMemoryFixedWindowRateLimiter fixedWindowRateLimiter(RuntimeRateLimiterConfig runtimeConfig) {
-        return new InMemoryFixedWindowRateLimiter(runtimeConfig);
+    public InMemoryFixedWindowRateLimiter fixedWindowRateLimiter(RuntimeRateLimiterConfig runtimeConfig, RateLimiterMetrics metrics) {
+        return new InMemoryFixedWindowRateLimiter(runtimeConfig, metrics);
     }
 
     @Bean
-    public InMemoryTokenBucketRateLimiter tokenBucketRateLimiter(RuntimeRateLimiterConfig runtimeConfig) {
-        return new InMemoryTokenBucketRateLimiter(runtimeConfig);
+    public InMemoryTokenBucketRateLimiter tokenBucketRateLimiter(RuntimeRateLimiterConfig runtimeConfig, RateLimiterMetrics metrics) {
+        return new InMemoryTokenBucketRateLimiter(runtimeConfig, metrics);
     }
 
     @Bean
@@ -63,8 +64,9 @@ public class RateLimiterConfig {
             RuntimeRateLimiterConfig runtimeConfig,
             RedisTemplate<String, Object> redisTemplate,
             DefaultRedisScript<Long> tokenBucketScript,
-            RedisRateLimitKeyFactory redisRateLimitKeyFactory) {
-        return new RedisTokenBucketRateLimiter(runtimeConfig, redisTemplate, tokenBucketScript, redisRateLimitKeyFactory);
+            RedisRateLimitKeyFactory redisRateLimitKeyFactory,
+            RateLimiterMetrics metrics) {
+        return new RedisTokenBucketRateLimiter(runtimeConfig, redisTemplate, tokenBucketScript, redisRateLimitKeyFactory, metrics);
     }
 
     @Bean
@@ -73,16 +75,18 @@ public class RateLimiterConfig {
             RuntimeRateLimiterConfig runtimeConfig,
             InMemoryFixedWindowRateLimiter fixedWindow,
             InMemoryTokenBucketRateLimiter tokenBucket,
-            RedisTokenBucketRateLimiter redisTokenBucket) {
-        return new DynamicRateLimiter(runtimeConfig, fixedWindow, tokenBucket, redisTokenBucket);
+            RedisTokenBucketRateLimiter redisTokenBucket,
+            RateLimiterMetrics metrics) {
+        return new DynamicRateLimiter(runtimeConfig, fixedWindow, tokenBucket, redisTokenBucket, metrics);
     }
 
     @Bean
     public RateLimiterRegistry rateLimiterRegistry(
             InMemoryFixedWindowRateLimiter fixedWindow,
             InMemoryTokenBucketRateLimiter tokenBucket,
-            RedisTokenBucketRateLimiter redisTokenBucket
+            RedisTokenBucketRateLimiter redisTokenBucket,
+            RateLimiterMetrics metrics
     ) {
-        return new RateLimiterRegistry(fixedWindow, tokenBucket, redisTokenBucket);
+        return new RateLimiterRegistry(fixedWindow, tokenBucket, redisTokenBucket, metrics);
     }
 }

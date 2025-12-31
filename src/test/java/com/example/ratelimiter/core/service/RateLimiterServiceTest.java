@@ -1,6 +1,9 @@
 package com.example.ratelimiter.core.service;
 
+import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
+import com.example.ratelimiter.config.constants.RuleName;
 import com.example.ratelimiter.core.RateLimitContext;
+import com.example.ratelimiter.core.RateLimitDecision;
 import com.example.ratelimiter.core.RateLimiter;
 import com.example.ratelimiter.core.engine.RateLimiterEngine;
 import com.example.ratelimiter.core.impl.NoOpRateLimiter;
@@ -9,6 +12,7 @@ import com.example.ratelimiter.core.snapshot.RateLimiterConfigSnapshot;
 import com.example.ratelimiter.core.snapshot.RateLimiterRuleSnapshot;
 import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterConfig;
 import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterRule;
+import com.example.ratelimiter.metrics.RateLimiterMetrics;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -26,6 +30,7 @@ class RateLimiterServiceTest {
     private RateLimiterEngine ruleEngine;
     private RuntimeRateLimiterConfig globalConfig;
     private RuntimeRateLimiterRule ruleConfig;
+    RateLimiterMetrics metrics;
 
     @BeforeEach
     void setup() {
@@ -34,13 +39,15 @@ class RateLimiterServiceTest {
         ruleEngine = Mockito.mock(RateLimiterEngine.class);
         globalConfig = Mockito.mock(RuntimeRateLimiterConfig.class);
         ruleConfig = Mockito.mock(RuntimeRateLimiterRule.class);
+        metrics = Mockito.mock(RateLimiterMetrics.class);
 
         service = new RateLimiterService(
                 globalLimiter,
                 noOpLimiter,
                 ruleEngine,
                 globalConfig,
-                ruleConfig);
+                ruleConfig,
+                metrics);
     }
 
     @Test
@@ -64,33 +71,31 @@ class RateLimiterServiceTest {
     @Test
     void testGlobalLimiterOnlyWhenRuleDisabled() {
 
-        RateLimitContext ctx =
-            new RateLimitContext("p", "1.1.1.1", "user1", "/api", "GET");
+        RateLimitContext ctx = new RateLimitContext("p", "1.1.1.1", "user1", "/api", "GET");
 
         RateLimiterConfigSnapshot globalSnapshot = Mockito.mock(RateLimiterConfigSnapshot.class);
         Mockito.when(globalConfig.snapshot()).thenReturn(globalSnapshot);
         Mockito.when(globalSnapshot.enabled()).thenReturn(true);
+        Mockito.when(globalSnapshot.algorithm())
+                .thenReturn(RateLimiterAlgorithm.IN_MEMORY_FIXED_WINDOW);
 
         RateLimiterRuleSnapshot ruleSnapshot = Mockito.mock(RateLimiterRuleSnapshot.class);
         Mockito.when(ruleConfig.snapshot()).thenReturn(ruleSnapshot);
         Mockito.when(ruleSnapshot.enabled()).thenReturn(false);
 
         Mockito.when(globalLimiter.isAllowed(Mockito.any(RateLimitScope.class)))
-            .thenReturn(true);
+                .thenReturn(true);
 
         boolean allowed = service.allow(ctx);
         assertTrue(allowed);
 
         Mockito.verify(globalLimiter)
-            .isAllowed(Mockito.argThat(scope ->
-                scope.ruleName().equals("GLOBAL")
-                && scope.resolvedKey().equals("1.1.1.1")
-            ));
+                .isAllowed(Mockito.argThat(scope -> scope.ruleName().equals(RuleName.GLOBAL.name())
+                        && scope.resolvedKey().equals("1.1.1.1")));
 
         Mockito.verifyNoInteractions(noOpLimiter);
         Mockito.verifyNoInteractions(ruleEngine);
     }
-
 
     @Test
     void testRuleEngineCalledWhenRuleEnabled() {
@@ -99,12 +104,16 @@ class RateLimiterServiceTest {
         RateLimiterConfigSnapshot globalSnapshot = Mockito.mock(RateLimiterConfigSnapshot.class);
         Mockito.when(globalConfig.snapshot()).thenReturn(globalSnapshot);
         Mockito.when(globalSnapshot.enabled()).thenReturn(true);
+        Mockito.when(globalSnapshot.algorithm())
+           .thenReturn(RateLimiterAlgorithm.IN_MEMORY_FIXED_WINDOW);
 
         RateLimiterRuleSnapshot ruleSnapshot = Mockito.mock(RateLimiterRuleSnapshot.class);
         Mockito.when(ruleConfig.snapshot()).thenReturn(ruleSnapshot);
         Mockito.when(ruleSnapshot.enabled()).thenReturn(true);
 
-        Mockito.when(ruleEngine.allow(ctx)).thenReturn(true);
+        RateLimitDecision decision = new RateLimitDecision(true, "RULE1", RateLimiterAlgorithm.IN_MEMORY_FIXED_WINDOW);
+
+        Mockito.when(ruleEngine.allow(ctx)).thenReturn(decision);
 
         boolean allowed = service.allow(ctx);
         assertTrue(allowed);
@@ -126,7 +135,9 @@ class RateLimiterServiceTest {
         Mockito.when(ruleConfig.snapshot()).thenReturn(ruleSnapshot);
         Mockito.when(ruleSnapshot.enabled()).thenReturn(true);
 
-        Mockito.when(ruleEngine.allow(ctx)).thenReturn(false);
+        RateLimitDecision decision = new RateLimitDecision(false, "RULE1", RateLimiterAlgorithm.IN_MEMORY_FIXED_WINDOW);
+
+        Mockito.when(ruleEngine.allow(ctx)).thenReturn(decision);
 
         boolean allowed = service.allow(ctx);
         assertFalse(allowed);
@@ -151,28 +162,28 @@ class RateLimiterServiceTest {
     @Test
     void testAllow_GlobalOnly_NoRules() {
 
-        RateLimitContext ctx =
-            new RateLimitContext("p", "ip", "u", "/path", "GET");
+        RateLimitContext ctx = new RateLimitContext("p", "ip", "u", "/path", "GET");
 
         RateLimiterConfigSnapshot globalSnapshot = Mockito.mock(RateLimiterConfigSnapshot.class);
         Mockito.when(globalConfig.snapshot()).thenReturn(globalSnapshot);
         Mockito.when(globalSnapshot.enabled()).thenReturn(true);
+        Mockito.when(globalSnapshot.algorithm())
+                .thenReturn(RateLimiterAlgorithm.IN_MEMORY_FIXED_WINDOW);
 
         RateLimiterRuleSnapshot ruleSnapshot = Mockito.mock(RateLimiterRuleSnapshot.class);
         Mockito.when(ruleConfig.snapshot()).thenReturn(ruleSnapshot);
         Mockito.when(ruleSnapshot.enabled()).thenReturn(false);
 
         Mockito.when(globalLimiter.isAllowed(Mockito.any(RateLimitScope.class)))
-            .thenReturn(true);
+                .thenReturn(true);
 
         boolean allowed = service.allow(ctx);
 
         assertTrue(allowed);
 
         Mockito.verify(globalLimiter)
-            .isAllowed(Mockito.any(RateLimitScope.class));
+                .isAllowed(Mockito.any(RateLimitScope.class));
     }
-
 
     @Test
     void testAllow_RuleBased() {
@@ -186,7 +197,9 @@ class RateLimiterServiceTest {
         Mockito.when(ruleConfig.snapshot()).thenReturn(ruleSnapshot);
         Mockito.when(ruleSnapshot.enabled()).thenReturn(true);
 
-        Mockito.when(ruleEngine.allow(ctx)).thenReturn(true);
+        RateLimitDecision decision = new RateLimitDecision(true, "RULE1", RateLimiterAlgorithm.IN_MEMORY_FIXED_WINDOW);
+
+        Mockito.when(ruleEngine.allow(ctx)).thenReturn(decision);
 
         boolean allowed = service.allow(ctx);
         assertTrue(allowed);
@@ -206,7 +219,8 @@ class RateLimiterServiceTest {
         Mockito.when(ruleConfig.snapshot()).thenReturn(ruleSnapshot);
         Mockito.when(ruleSnapshot.enabled()).thenReturn(true);
 
-        Mockito.when(ruleEngine.allow(ctx)).thenReturn(false);
+        RateLimitDecision decision = new RateLimitDecision(false, "RULE1", RateLimiterAlgorithm.IN_MEMORY_FIXED_WINDOW);
+        Mockito.when(ruleEngine.allow(ctx)).thenReturn(decision);
 
         boolean allowed = service.allow(ctx);
         assertFalse(allowed);

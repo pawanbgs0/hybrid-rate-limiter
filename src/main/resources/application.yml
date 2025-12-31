@@ -31,3 +31,15 @@ rate:
         algorithm: REDIS_TOKEN_BUCKET
         capacity: 100
         refill-rate-per-second: 1
+
+management:
+  server:
+    port: 9090  #keeps actuator on a separate port
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  metrics:
+    export:
+      prometheus:
+        enabled: true

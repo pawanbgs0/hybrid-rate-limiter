@@ -2,13 +2,22 @@ package com.example.ratelimiter.core.key.impl;
 
 import org.springframework.stereotype.Component;
 
+import com.example.ratelimiter.config.constants.RuleName;
 import com.example.ratelimiter.config.rule.RateLimiterRuleConfig;
 import com.example.ratelimiter.core.RateLimitContext;
 import com.example.ratelimiter.core.key.RateLimitKeyResolver;
 import com.example.ratelimiter.core.key.RateLimitScope;
+import com.example.ratelimiter.metrics.RateLimiterMetrics;
+import com.example.ratelimiter.metrics.vocabulary.RateLimitErrorType;
 
 @Component
 public class GlobalKeyResolver implements RateLimitKeyResolver {
+
+    private final RateLimiterMetrics metrics;
+
+    public GlobalKeyResolver(RateLimiterMetrics metrics) {
+        this.metrics = metrics;
+    }
 
     @Override
     public RateLimitScope resolve(
@@ -16,6 +25,11 @@ public class GlobalKeyResolver implements RateLimitKeyResolver {
             RateLimiterRuleConfig rule) {
 
         if (context.getIp() == null || context.getIp().isBlank()) {
+            metrics.recordError(
+                rule.getName(),
+                rule.getAlgorithm().name(),
+                RateLimitErrorType.KEY_RESOLUTION_ERROR
+            );
             throw new IllegalArgumentException(
                 "IP is required for GLOBAL rate limiting"
             );
@@ -23,7 +37,7 @@ public class GlobalKeyResolver implements RateLimitKeyResolver {
 
         return new RateLimitScope(
                 rule.getName(),
-                "global:" + context.getIp()
+                RuleName.GLOBAL.name().toLowerCase() + ":" + context.getIp()
         );
     }
 }

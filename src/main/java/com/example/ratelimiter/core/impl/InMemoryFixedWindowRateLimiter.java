@@ -1,21 +1,28 @@
 package com.example.ratelimiter.core.impl;
 
+import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
 import com.example.ratelimiter.core.RateLimiter;
 import com.example.ratelimiter.core.key.RateLimitScope;
 import com.example.ratelimiter.core.snapshot.RateLimiterConfigSnapshot;
 import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterConfig;
+import com.example.ratelimiter.metrics.RateLimiterMetrics;
+import com.example.ratelimiter.metrics.vocabulary.RateLimitResult;
 
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
+
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class InMemoryFixedWindowRateLimiter implements RateLimiter {
 
     private final RuntimeRateLimiterConfig runtimeConfig;
+    private final RateLimiterMetrics metrics;
     private final ConcurrentHashMap<String, RequestData> requestMap = new ConcurrentHashMap<>();
 
-    public InMemoryFixedWindowRateLimiter(RuntimeRateLimiterConfig runtimeConfig) {
+    public InMemoryFixedWindowRateLimiter(RuntimeRateLimiterConfig runtimeConfig, RateLimiterMetrics metrics) {
         this.runtimeConfig = runtimeConfig;
+        this.metrics = metrics;
     }
 
     @Override
@@ -27,31 +34,39 @@ public class InMemoryFixedWindowRateLimiter implements RateLimiter {
             return true;
         }
 
-        log.info("Using InMemoryFixedWindowRateLimiter");
+        log.debug("Using InMemoryFixedWindowRateLimiter");
 
-        long now = System.currentTimeMillis() / 1000;
+        long start = System.nanoTime();
+        boolean allowed = false;
+        try {
 
-        String key = scope.ruleName() + ":" + scope.resolvedKey();
+            long now = System.currentTimeMillis() / 1000;
 
-        RequestData data = requestMap.computeIfAbsent(
-            key,
-            k -> new RequestData(now)
-        );
+            String key = scope.ruleName() + ":" + scope.resolvedKey();
 
-        synchronized (data) {
+            RequestData data = requestMap.computeIfAbsent(
+                    key,
+                    k -> new RequestData(now));
 
-            if (now - data.lastReset >= config.windowSeconds()) {
-                data.lastReset = now;
-                data.count = 0;
+            synchronized (data) {
+
+                if (now - data.lastReset >= config.windowSeconds()) {
+                    data.lastReset = now;
+                    data.count = 0;
+                }
+
+                allowed = data.count < config.maxRequests();
+
+                if (allowed)
+                    data.count++;
             }
-
-            if (data.count >= config.maxRequests()) {
-                return false;
-            }
-
-            data.count++;
-            return true;
+        } finally {
+            long durationMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
+            metrics.recordInMemoryLatency(RateLimiterAlgorithm.IN_MEMORY_FIXED_WINDOW_STRING, durationMs);
+            metrics.recordDecision(scope.ruleName(), RateLimiterAlgorithm.IN_MEMORY_FIXED_WINDOW_STRING,
+                    allowed ? RateLimitResult.ALLOWED : RateLimitResult.BLOCKED);
         }
+        return allowed;
     }
 
     private static class RequestData {

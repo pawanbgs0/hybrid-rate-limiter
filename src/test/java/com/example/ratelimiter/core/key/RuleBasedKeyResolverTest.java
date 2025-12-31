@@ -5,6 +5,8 @@ import com.example.ratelimiter.config.constants.RuleType;
 import com.example.ratelimiter.config.rule.RateLimiterRuleConfig;
 import com.example.ratelimiter.core.RateLimitContext;
 import com.example.ratelimiter.core.key.impl.RuleBasedKeyResolver;
+import com.example.ratelimiter.metrics.RateLimiterMetrics;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -14,10 +16,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class RuleBasedKeyResolverTest {
 
     private RuleBasedKeyResolver resolver;
+    private RateLimiterMetrics metrics;
 
     @BeforeEach
     void setup() {
-        resolver = new RuleBasedKeyResolver();
+        resolver = new RuleBasedKeyResolver(metrics);
     }
 
     @Test

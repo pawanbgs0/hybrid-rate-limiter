@@ -8,11 +8,13 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
 import com.example.ratelimiter.core.key.RateLimitScope;
 import com.example.ratelimiter.core.snapshot.RateLimiterConfigSnapshot;
 import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterConfig;
+import com.example.ratelimiter.metrics.RateLimiterMetrics;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -21,6 +23,7 @@ class InMemoryFixedWindowRateLimiterTest {
 
     private InMemoryFixedWindowRateLimiter limiter;
     private RuntimeRateLimiterConfig runtimeConfig;
+    private final RateLimiterMetrics metrics = Mockito.mock(RateLimiterMetrics.class);
 
     @BeforeEach
     void setUp() {
@@ -29,7 +32,7 @@ class InMemoryFixedWindowRateLimiterTest {
                 1, 1, 2, 5, RateLimiterAlgorithm.IN_MEMORY_FIXED_WINDOW, true
         );
         runtimeConfig = new RuntimeRateLimiterConfig(snapshot);
-        limiter = new InMemoryFixedWindowRateLimiter(runtimeConfig);
+        limiter = new InMemoryFixedWindowRateLimiter(runtimeConfig, metrics);
     }
 
     @Test

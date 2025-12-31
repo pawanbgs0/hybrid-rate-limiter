@@ -2,6 +2,8 @@ package com.example.ratelimiter.core.key;
 
 import java.util.Objects;
 
+import com.example.ratelimiter.config.constants.RuleName;
+
 public record RateLimitScope(
         String ruleName,
         String resolvedKey
@@ -15,7 +17,7 @@ public record RateLimitScope(
 
     public static RateLimitScope global(String ip) {
         Objects.requireNonNull(ip, "IP must not be null for global limiting");
-        return new RateLimitScope("GLOBAL", ip);
+        return new RateLimitScope(RuleName.GLOBAL.name(), ip);
     }
 
     @Override

@@ -19,7 +19,7 @@ public class RateLimiterServiceWeb {
 
     public RateLimiterConfigResponseDTO getCurrentConfig() {
         var snapshot = runtimeConfig.snapshot();
-        log.info("Fetching current rate limiter config: {}", snapshot);
+        log.debug("Fetching current rate limiter config: {}", snapshot);
         return new RateLimiterConfigResponseDTO(
                 snapshot.capacity(),
                 snapshot.refillRatePerMiliSecond(),
@@ -31,7 +31,7 @@ public class RateLimiterServiceWeb {
     }
 
     public RateLimiterConfigResponseDTO updateConfig(UpdateRateLimiterRequestDTO request) {
-        log.info("Updating rate limiter config with PUT request: {}", request);
+        log.debug("Updating rate limiter config with PUT request: {}", request);
         var snapshot = new RateLimiterConfigSnapshot(
                 request.getCapacity(),
                 request.getRefillRatePerSecond(),
@@ -41,12 +41,12 @@ public class RateLimiterServiceWeb {
                 request.isEnabled()
         );
         runtimeConfig.update(snapshot);
-        log.info("Rate limiter config updated successfully: {}", snapshot);
+        log.debug("Rate limiter config updated successfully: {}", snapshot);
         return getCurrentConfig();
     }
 
     public RateLimiterConfigResponseDTO patchConfig(PatchRateLimiterRequestDTO request) {
-        log.info("Patching rate limiter config with PATCH request: {}", request);
+        log.debug("Patching rate limiter config with PATCH request: {}", request);
         var currentSnapshot = runtimeConfig.snapshot();
         var updatedSnapshot = new RateLimiterConfigSnapshot(
                 request.getCapacity() != null ? request.getCapacity() : currentSnapshot.capacity(),
@@ -57,7 +57,7 @@ public class RateLimiterServiceWeb {
                 request.getEnabled() != null ? request.getEnabled() : currentSnapshot.enabled()
         );
         runtimeConfig.update(updatedSnapshot);
-        log.info("Rate limiter config patched successfully: {}", updatedSnapshot);
+        log.debug("Rate limiter config patched successfully: {}", updatedSnapshot);
         return getCurrentConfig();
     }
 }

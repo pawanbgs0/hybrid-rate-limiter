@@ -30,7 +30,7 @@ public class RateLimiterRuleServiceWeb {
 
     public List<RateLimitRuleResponseDTO> getAllRules() {
         var snapshot = runtimeRuleConfig.snapshot();
-        log.info("Fetching all rate limit rules");
+        log.debug("Fetching all rate limit rules");
 
         return snapshot.rules().stream()
                 .map(this::toResponse)
@@ -55,7 +55,7 @@ public class RateLimiterRuleServiceWeb {
      */
 
     public RateLimitRuleResponseDTO createRule(CreateRateLimitRuleRequestDTO request) {
-        log.info("Creating rate limit rule: {}", request);
+        log.debug("Creating rate limit rule: {}", request);
 
         var snapshot = runtimeRuleConfig.snapshot();
         var rules = new ArrayList<>(snapshot.rules());
@@ -83,7 +83,7 @@ public class RateLimiterRuleServiceWeb {
             String name,
             UpdateRateLimitRuleRequestDTO request) {
 
-        log.info("Updating rate limit rule [{}] via PUT", name);
+        log.debug("Updating rate limit rule [{}] via PUT", name);
 
         var snapshot = runtimeRuleConfig.snapshot();
         var rules = new ArrayList<>(snapshot.rules());
@@ -118,7 +118,7 @@ public class RateLimiterRuleServiceWeb {
             String name,
             PatchRateLimitRuleRequestDTO request) {
 
-        log.info("Patching rate limit rule [{}]", name);
+        log.debug("Patching rate limit rule [{}]", name);
 
         var snapshot = runtimeRuleConfig.snapshot();
         var rules = new ArrayList<>(snapshot.rules());
@@ -154,7 +154,7 @@ public class RateLimiterRuleServiceWeb {
      */
 
     public void deleteRule(String name) {
-        log.info("Deleting rate limit rule [{}]", name);
+        log.debug("Deleting rate limit rule [{}]", name);
 
         var snapshot = runtimeRuleConfig.snapshot();
         var rules = snapshot.rules().stream()

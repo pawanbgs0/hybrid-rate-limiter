@@ -33,7 +33,7 @@ public class RateLimitRulesConfiguration {
 
         boolean enabled = properties.isEnabled();
 
-        log.info("Loaded {} rate limiter rules", resolvedRules.size());
+        log.debug("Loaded {} rate limiter rules", resolvedRules.size());
 
         RateLimiterRuleSnapshot initialSnapshot =
                 new RateLimiterRuleSnapshot(resolvedRules, enabled);

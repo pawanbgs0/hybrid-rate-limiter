@@ -8,15 +8,18 @@ import com.example.ratelimiter.core.RateLimiter;
 import com.example.ratelimiter.core.key.RateLimitScope;
 import com.example.ratelimiter.core.snapshot.RateLimiterConfigSnapshot;
 import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterConfig;
+import com.example.ratelimiter.metrics.RateLimiterMetrics;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 class InMemoryTokenBucketRateLimiterTest {
 
     private RuntimeRateLimiterConfig runtimeConfig;
     private RateLimiter limiter;
+    private final RateLimiterMetrics metrics = Mockito.mock(RateLimiterMetrics.class);
 
     @BeforeEach
     void setUp() {
@@ -32,7 +35,7 @@ class InMemoryTokenBucketRateLimiterTest {
         );
 
         runtimeConfig = new RuntimeRateLimiterConfig(snapshot);
-        limiter = new InMemoryTokenBucketRateLimiter(runtimeConfig);
+        limiter = new InMemoryTokenBucketRateLimiter(runtimeConfig, metrics);
     }
 
     @Test

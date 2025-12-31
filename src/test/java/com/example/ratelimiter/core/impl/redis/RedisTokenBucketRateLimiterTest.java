@@ -6,6 +6,7 @@ import com.example.ratelimiter.core.RateLimiter;
 import com.example.ratelimiter.core.key.RateLimitScope;
 import com.example.ratelimiter.core.snapshot.RateLimiterConfigSnapshot;
 import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterConfig;
+import com.example.ratelimiter.metrics.RateLimiterMetrics;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,6 +25,7 @@ import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 
 @Testcontainers
 class RedisTokenBucketRateLimiterTest {
@@ -61,12 +63,14 @@ class RedisTokenBucketRateLimiterTest {
 
         RuntimeRateLimiterConfig runtimeConfig = new RuntimeRateLimiterConfig(snapshot);
         RedisRateLimitKeyFactory keyFactory = new RedisRateLimitKeyFactory();
+        RateLimiterMetrics metrics = mock(RateLimiterMetrics.class);
 
         limiter = new RedisTokenBucketRateLimiter(
             runtimeConfig,
             redisTemplate,
             tokenBucketScript(),
-            keyFactory
+            keyFactory,
+            metrics
         );
     }
 

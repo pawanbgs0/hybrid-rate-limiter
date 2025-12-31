@@ -1,23 +1,29 @@
 package com.example.ratelimiter.core.impl;
 
+import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
 import com.example.ratelimiter.core.RateLimiter;
 import com.example.ratelimiter.core.key.RateLimitScope;
 import com.example.ratelimiter.core.snapshot.RateLimiterConfigSnapshot;
 import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterConfig;
+import com.example.ratelimiter.metrics.RateLimiterMetrics;
+import com.example.ratelimiter.metrics.vocabulary.RateLimitResult;
 
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.TimeUnit;
 
 @Slf4j
 public class InMemoryTokenBucketRateLimiter implements RateLimiter {
 
     private final RuntimeRateLimiterConfig runtimeConfig;
+    private final RateLimiterMetrics metrics;
     private final ConcurrentMap<String, TokenBucket> buckets = new ConcurrentHashMap<>();
 
-    public InMemoryTokenBucketRateLimiter(RuntimeRateLimiterConfig runtimeConfig) {
+    public InMemoryTokenBucketRateLimiter(RuntimeRateLimiterConfig runtimeConfig, RateLimiterMetrics metrics) {
         this.runtimeConfig = runtimeConfig;
+        this.metrics = metrics;
     }
 
     @Override
@@ -29,31 +35,41 @@ public class InMemoryTokenBucketRateLimiter implements RateLimiter {
             return true;
         }
 
-        log.info("Using InMemoryTokenBucketRateLimiter");
+        log.debug("Using InMemoryTokenBucketRateLimiter");
+        long start = System.nanoTime();
+        boolean allowed = false;
 
-        long now = System.currentTimeMillis();
-        String key = scope.ruleName() + ":" + scope.resolvedKey();
+        try {
 
-        TokenBucket bucket = buckets.computeIfAbsent(
-            key,
-            k -> new TokenBucket(config.capacity(), now)
-        );
+            long now = System.currentTimeMillis();
+            String key = scope.ruleName() + ":" + scope.resolvedKey();
 
-        synchronized (bucket) {
+            TokenBucket bucket = buckets.computeIfAbsent(
+                    key,
+                    k -> new TokenBucket(config.capacity(), now));
 
-            refill(bucket, now, config);
+            synchronized (bucket) {
 
-            // Enforce capacity change immediately
-            if (bucket.tokens > config.capacity()) {
-                bucket.tokens = config.capacity();
+                refill(bucket, now, config);
+
+                // Enforce capacity change immediately
+                if (bucket.tokens > config.capacity()) {
+                    bucket.tokens = config.capacity();
+                }
+
+                allowed = bucket.tokens >= 1.0;
+
+                if (allowed) {
+                    bucket.tokens -= 1.0;
+                }
             }
 
-            if (bucket.tokens >= 1.0) {
-                bucket.tokens -= 1.0;
-                return true;
-            }
-
-            return false;
+            return allowed;
+        } finally {
+            long durationMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
+            metrics.recordInMemoryLatency(RateLimiterAlgorithm.IN_MEMORY_TOKEN_BUCKET_STRING, durationMs);
+            metrics.recordDecision(scope.ruleName(), RateLimiterAlgorithm.IN_MEMORY_TOKEN_BUCKET_STRING,
+                    allowed ? RateLimitResult.ALLOWED : RateLimitResult.BLOCKED);
         }
     }
 
@@ -63,15 +79,14 @@ public class InMemoryTokenBucketRateLimiter implements RateLimiter {
             RateLimiterConfigSnapshot config) {
 
         long elapsedMillis = now - bucket.lastRefillTime;
-        if (elapsedMillis <= 0) return;
+        if (elapsedMillis <= 0)
+            return;
 
-        double tokensToAdd =
-            elapsedMillis * config.refillRatePerMiliSecond();
+        double tokensToAdd = elapsedMillis * config.refillRatePerMiliSecond();
 
         bucket.tokens = Math.min(
-            config.capacity(),
-            bucket.tokens + tokensToAdd
-        );
+                config.capacity(),
+                bucket.tokens + tokensToAdd);
 
         bucket.lastRefillTime = now;
     }
@@ -86,4 +101,3 @@ public class InMemoryTokenBucketRateLimiter implements RateLimiter {
         }
     }
 }
-

@@ -29,11 +29,11 @@ public class RateLimiterProperties {
     private double refillRatePerSecond = 20;
 
     public void displayProperties() {
-        log.info("Enabled: " + enabled);
-        log.info("Algorithm: " + algorithm);
-        log.info("windowSeconds: " + windowSeconds);
-        log.info("maxRequests: " + maxRequests);
-        log.info("capacity: " + capacity);
-        log.info("refillRatePerSecond: " + refillRatePerSecond);
+        log.debug("Enabled: " + enabled);
+        log.debug("Algorithm: " + algorithm);
+        log.debug("windowSeconds: " + windowSeconds);
+        log.debug("maxRequests: " + maxRequests);
+        log.debug("capacity: " + capacity);
+        log.debug("refillRatePerSecond: " + refillRatePerSecond);
     }
 }

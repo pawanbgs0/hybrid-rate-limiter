@@ -3,6 +3,7 @@ package com.example.ratelimiter.core.engine;
 import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
 import com.example.ratelimiter.config.rule.RateLimiterRuleConfig;
 import com.example.ratelimiter.core.RateLimitContext;
+import com.example.ratelimiter.core.RateLimitDecision;
 import com.example.ratelimiter.core.RateLimiter;
 import com.example.ratelimiter.core.key.RateLimitScope;
 import com.example.ratelimiter.core.key.impl.RuleBasedKeyResolver;
@@ -67,9 +68,9 @@ class RateLimiterEngineTest {
         Mockito.when(limiter1.isAllowed(scope1)).thenReturn(true);
         Mockito.when(limiter2.isAllowed(scope2)).thenReturn(true);
 
-        boolean allowed = engine.allow(ctx);
+        RateLimitDecision decision = engine.allow(ctx);
 
-        assertTrue(allowed);
+        assertTrue(decision.allowed());
 
         Mockito.verify(limiter1).isAllowed(scope1);
         Mockito.verify(limiter2).isAllowed(scope2);
@@ -109,9 +110,9 @@ class RateLimiterEngineTest {
         Mockito.when(limiter1.isAllowed(scope1)).thenReturn(true);
         Mockito.when(limiter2.isAllowed(scope2)).thenReturn(false);
 
-        boolean allowed = engine.allow(ctx);
+        RateLimitDecision decision = engine.allow(ctx);
 
-        assertFalse(allowed);
+        assertFalse(decision.allowed());
 
         Mockito.verify(limiter1).isAllowed(scope1);
         Mockito.verify(limiter2).isAllowed(scope2);
@@ -126,9 +127,10 @@ class RateLimiterEngineTest {
         Mockito.when(runtimeRules.snapshot()).thenReturn(snapshot);
         Mockito.when(snapshot.rules()).thenReturn(List.of());
 
-        boolean allowed = engine.allow(ctx);
+        RateLimitDecision decision = engine.allow(ctx);
 
-        assertTrue(allowed);
+
+        assertTrue(decision.allowed());
 
         Mockito.verifyNoInteractions(keyResolver);
         Mockito.verifyNoInteractions(registry);
