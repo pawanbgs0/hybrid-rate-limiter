@@ -38,7 +38,8 @@ public class RateLimiterServiceWeb {
                 request.getWindowSeconds(),
                 request.getMaxRequests(),
                 request.getAlgorithm(),
-                request.isEnabled()
+                request.isEnabled(),
+                request.isFailOpen()
         );
         runtimeConfig.update(snapshot);
         log.debug("Rate limiter config updated successfully: {}", snapshot);
@@ -54,7 +55,8 @@ public class RateLimiterServiceWeb {
                 request.getWindowSeconds() != null ? request.getWindowSeconds() : currentSnapshot.windowSeconds(),
                 request.getMaxRequests() != null ? request.getMaxRequests() : currentSnapshot.maxRequests(),
                 request.getAlgorithm() != null ? request.getAlgorithm() : currentSnapshot.algorithm(),
-                request.getEnabled() != null ? request.getEnabled() : currentSnapshot.enabled()
+                request.getEnabled() != null ? request.getEnabled() : currentSnapshot.enabled(),
+                request.getFailOpen() != null ? request.getFailOpen() : currentSnapshot.failOpen()
         );
         runtimeConfig.update(updatedSnapshot);
         log.debug("Rate limiter config patched successfully: {}", updatedSnapshot);

@@ -68,7 +68,8 @@ class RateLimiterServiceMetricsTest {
                 60,
                 100,
                 RateLimiterAlgorithm.IN_MEMORY_FIXED_WINDOW,
-                true
+                true,
+                false
         );
         when(globalConfig.snapshot()).thenReturn(globalSnapshot);
 

@@ -9,6 +9,7 @@ spring:
 rate:
   limiter:
     enabled: true
+    fail-open: false
     algorithm: REDIS_TOKEN_BUCKET # IN_MEMORY_FIXED_WINDOW | IN_MEMORY_TOKEN_BUCKET | REDIS_TOKEN_BUCKET
 
     # FIXED_WINDOW

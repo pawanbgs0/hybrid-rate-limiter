@@ -19,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 @AllArgsConstructor
 public class RateLimiterProperties {
 
+    private boolean failOpen = false;
     private boolean enabled = true;
     private RateLimiterAlgorithm algorithm = RateLimiterAlgorithm.IN_MEMORY_FIXED_WINDOW;
 

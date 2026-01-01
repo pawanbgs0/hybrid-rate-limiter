@@ -9,7 +9,9 @@ import com.example.ratelimiter.core.key.RateLimitScope;
 import com.example.ratelimiter.core.key.impl.RuleBasedKeyResolver;
 import com.example.ratelimiter.core.registry.RateLimiterRegistry;
 import com.example.ratelimiter.core.snapshot.RateLimiterRuleSnapshot;
+import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterConfig;
 import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterRule;
+import com.example.ratelimiter.metrics.RateLimiterMetrics;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,23 +19,34 @@ import org.mockito.Mockito;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class RateLimiterEngineTest {
 
 	private RuleBasedKeyResolver keyResolver;
 	private RuntimeRateLimiterRule runtimeRules;
+	private RuntimeRateLimiterConfig globalConfig;
 	private RateLimiterRegistry registry;
 	private RateLimiterEngine engine;
+	private RateLimiterMetrics metrics;
 
 	@BeforeEach
 	void setup() {
 		keyResolver = Mockito.mock(RuleBasedKeyResolver.class);
 		runtimeRules = Mockito.mock(RuntimeRateLimiterRule.class);
+		globalConfig = Mockito.mock(RuntimeRateLimiterConfig.class);
 		registry = Mockito.mock(RateLimiterRegistry.class);
+		metrics = Mockito.mock(RateLimiterMetrics.class);
 
-		engine = new RateLimiterEngine(keyResolver, runtimeRules, registry);
+		// Mock globalConfig.snapshot() properly
+		var configSnapshot = Mockito.mock(com.example.ratelimiter.core.snapshot.RateLimiterConfigSnapshot.class);
+		Mockito.when(configSnapshot.failOpen()).thenReturn(true);
+		Mockito.when(globalConfig.snapshot()).thenReturn(configSnapshot);
+
+		engine = new RateLimiterEngine(keyResolver, runtimeRules, globalConfig, registry, metrics);
 	}
+
 
 	@Test
 	void testAllow_AllRulesPass() {

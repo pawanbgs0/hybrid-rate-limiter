@@ -48,12 +48,15 @@ class RedisTokenBucketRateLimiterTest {
             ));
             withExposedPorts(RateLimiterConfigConstants.REDIS_DEFAULT_PORT);
             waitingFor(Wait.forListeningPort());
-            withStartupTimeout(Duration.ofSeconds(10));
+            withStartupTimeout(Duration.ofSeconds(30));
         }
     }
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws InterruptedException {
+        // Small wait to ensure Redis is fully ready
+        Thread.sleep(200);
+
         redisTemplate = createTemplate();
 
         // Capacity = 5, refill = 1 token per second (0.001 tokens/ms)
@@ -62,7 +65,8 @@ class RedisTokenBucketRateLimiterTest {
             1.0 / 1000.0,
             0, 0,
             RateLimiterAlgorithm.REDIS_TOKEN_BUCKET,
-            true
+            true,
+            false
         );
 
         RuntimeRateLimiterConfig runtimeConfig = new RuntimeRateLimiterConfig(snapshot);
@@ -85,6 +89,7 @@ class RedisTokenBucketRateLimiterTest {
         int port = redis.getMappedPort(RateLimiterConfigConstants.REDIS_DEFAULT_PORT);
 
         LettuceConnectionFactory factory = new LettuceConnectionFactory(host, port);
+        factory.setValidateConnection(true); // Ensure Lettuce validates connection
         factory.afterPropertiesSet();
 
         RedisTemplate<String, Object> template = new RedisTemplate<>();
@@ -138,10 +143,8 @@ class RedisTokenBucketRateLimiterTest {
         DefaultRedisScript<List<Long>> script = new DefaultRedisScript<>();
         script.setScriptText(lua);
 
-        // Safe, narrowly suppressed unchecked cast — unavoidable due to Spring API design
         @SuppressWarnings("unchecked")
         Class<List<Long>> resultType = (Class<List<Long>>) (Class<?>) List.class;
-
         script.setResultType(resultType);
 
         return script;
@@ -159,8 +162,7 @@ class RedisTokenBucketRateLimiterTest {
             }
         }
 
-        // The bucket capacity is 5, so only 5 requests should be allowed
-        assertEquals(5, allowedCount);
+        assertEquals(5, allowedCount); // Only 5 tokens allowed
     }
 
     @Test

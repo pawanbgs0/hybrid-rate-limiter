@@ -16,13 +16,15 @@ public class RateLimiterRegistry {
             RateLimiter fixedWindow,
             RateLimiter tokenBucket,
             RateLimiter redisTokenBucket,
+            RateLimiter NoOp,
             RateLimiterMetrics metrics
     ) {
         this.metrics = metrics;
         this.limiters = Map.of(
                 RateLimiterAlgorithm.IN_MEMORY_FIXED_WINDOW, fixedWindow,
                 RateLimiterAlgorithm.IN_MEMORY_TOKEN_BUCKET, tokenBucket,
-                RateLimiterAlgorithm.REDIS_TOKEN_BUCKET, redisTokenBucket
+                RateLimiterAlgorithm.REDIS_TOKEN_BUCKET, redisTokenBucket,
+                RateLimiterAlgorithm.NO_OP, NoOp
         );
     }
 

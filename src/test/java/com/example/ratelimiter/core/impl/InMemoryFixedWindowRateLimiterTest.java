@@ -29,7 +29,7 @@ class InMemoryFixedWindowRateLimiterTest {
     void setUp() {
         // Create a snapshot for a 2-second window, max 5 requests
         RateLimiterConfigSnapshot snapshot = new RateLimiterConfigSnapshot(
-                1, 1, 2, 5, RateLimiterAlgorithm.IN_MEMORY_FIXED_WINDOW, true
+                1, 1, 2, 5, RateLimiterAlgorithm.IN_MEMORY_FIXED_WINDOW, true, false
         );
         runtimeConfig = new RuntimeRateLimiterConfig(snapshot);
         limiter = new InMemoryFixedWindowRateLimiter(runtimeConfig, metrics);

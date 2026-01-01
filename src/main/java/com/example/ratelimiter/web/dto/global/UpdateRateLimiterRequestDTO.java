@@ -25,4 +25,6 @@ public class UpdateRateLimiterRequestDTO {
     private RateLimiterAlgorithm algorithm;
 
     private boolean enabled;
+
+    private boolean failOpen;
 }

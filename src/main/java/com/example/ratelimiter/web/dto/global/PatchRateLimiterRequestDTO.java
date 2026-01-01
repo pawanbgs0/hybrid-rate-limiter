@@ -23,4 +23,6 @@ public class PatchRateLimiterRequestDTO {
     private RateLimiterAlgorithm algorithm;
 
     private Boolean enabled;
+
+    private Boolean failOpen;
 }

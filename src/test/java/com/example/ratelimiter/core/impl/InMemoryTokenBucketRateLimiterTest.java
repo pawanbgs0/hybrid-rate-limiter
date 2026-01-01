@@ -31,7 +31,8 @@ class InMemoryTokenBucketRateLimiterTest {
                 0,
                 0,
                 RateLimiterAlgorithm.IN_MEMORY_TOKEN_BUCKET,
-                true
+                true,
+                false
         );
 
         runtimeConfig = new RuntimeRateLimiterConfig(snapshot);

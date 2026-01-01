@@ -46,7 +46,8 @@ public class RateLimiterConfig {
                 properties.getWindowSeconds(),
                 properties.getMaxRequests(),
                 properties.getAlgorithm(),
-                properties.isEnabled());
+                properties.isEnabled(),
+                properties.isFailOpen());
 
         return new RuntimeRateLimiterConfig(initialSnapshot);
     }
@@ -87,8 +88,9 @@ public class RateLimiterConfig {
             InMemoryFixedWindowRateLimiter fixedWindow,
             InMemoryTokenBucketRateLimiter tokenBucket,
             RedisTokenBucketRateLimiter redisTokenBucket,
+            NoOpRateLimiter NoOp,
             RateLimiterMetrics metrics
     ) {
-        return new RateLimiterRegistry(fixedWindow, tokenBucket, redisTokenBucket, metrics);
+        return new RateLimiterRegistry(fixedWindow, tokenBucket, redisTokenBucket, NoOp, metrics);
     }
 }

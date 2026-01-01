@@ -10,8 +10,15 @@ import com.example.ratelimiter.metrics.RateLimiterMetrics;
 import com.example.ratelimiter.metrics.vocabulary.RateLimitErrorType;
 import com.example.ratelimiter.metrics.vocabulary.RateLimitStatus;
 
-import static com.example.ratelimiter.metrics.vocabulary.MetricNames.*;
-import static com.example.ratelimiter.metrics.vocabulary.MetricTags.*;
+import static com.example.ratelimiter.metrics.vocabulary.MetricNames.DECISIONS;
+import static com.example.ratelimiter.metrics.vocabulary.MetricNames.ERRORS;
+import static com.example.ratelimiter.metrics.vocabulary.MetricNames.IN_MEMORY_LATENCY;
+import static com.example.ratelimiter.metrics.vocabulary.MetricNames.REDIS_LATENCY;
+
+import static com.example.ratelimiter.metrics.vocabulary.MetricTags.ALGORITHM;
+import static com.example.ratelimiter.metrics.vocabulary.MetricTags.ERROR_TYPE;
+import static com.example.ratelimiter.metrics.vocabulary.MetricTags.RESULT;
+import static com.example.ratelimiter.metrics.vocabulary.MetricTags.RULE;
 
 public class MicrometerRateLimiterMetrics implements RateLimiterMetrics {
 

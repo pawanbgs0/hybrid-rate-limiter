@@ -11,7 +11,8 @@ public record RateLimiterConfigSnapshot(
     int windowSeconds,
     int maxRequests,
     RateLimiterAlgorithm algorithm,
-    boolean enabled
+    boolean enabled,
+    boolean failOpen
 ) {
 
     public RateLimiterConfigSnapshot {
