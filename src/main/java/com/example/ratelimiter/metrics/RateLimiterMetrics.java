@@ -1,14 +1,14 @@
 package com.example.ratelimiter.metrics;
 
 import com.example.ratelimiter.metrics.vocabulary.RateLimitErrorType;
-import com.example.ratelimiter.metrics.vocabulary.RateLimitResult;
+import com.example.ratelimiter.metrics.vocabulary.RateLimitStatus;
 
 public interface RateLimiterMetrics {
 
     void recordDecision(
             String ruleName,
             String algorithm,
-            RateLimitResult result
+            RateLimitStatus result
     );
 
     void recordRedisLatency(

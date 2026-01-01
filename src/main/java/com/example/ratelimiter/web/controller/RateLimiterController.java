@@ -1,6 +1,8 @@
 package com.example.ratelimiter.web.controller;
 
 import com.example.ratelimiter.core.RateLimitContext;
+import com.example.ratelimiter.core.RateLimitDecision;
+import com.example.ratelimiter.core.adapter.RateLimitHeaderWriter;
 import com.example.ratelimiter.core.service.RateLimiterService;
 import com.example.ratelimiter.web.dto.RateLimitContextDTO;
 import com.example.ratelimiter.web.dto.global.PatchRateLimiterRequestDTO;
@@ -10,6 +12,8 @@ import com.example.ratelimiter.web.service.RateLimiterServiceWeb;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -38,11 +42,13 @@ public class RateLimiterController {
                 dto.getMethod()
         );
 
-        boolean allowed = rateLimiter.allow(ctx);
+        RateLimitDecision decision = rateLimiter.allow(ctx);
 
-        return allowed
-                ? ResponseEntity.ok("Allowed")
-                : ResponseEntity.status(429).body("Rate limit exceeded");
+        HttpHeaders headers = RateLimitHeaderWriter.toHeaders(decision);
+
+        return decision.allowed()
+                ? ResponseEntity.ok().headers(headers).body("Allowed")
+                : ResponseEntity.status(429).headers(headers).body("Rate limit exceeded");
     }
 
     @GetMapping("/config")

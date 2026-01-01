@@ -13,7 +13,7 @@ import com.example.ratelimiter.core.key.RateLimitScope;
 import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterConfig;
 import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterRule;
 import com.example.ratelimiter.metrics.RateLimiterMetrics;
-import com.example.ratelimiter.metrics.vocabulary.RateLimitResult;
+import com.example.ratelimiter.metrics.vocabulary.RateLimitStatus;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,24 +30,24 @@ public class RateLimiterService {
     private final RuntimeRateLimiterRule ruleConfig;
     private final RateLimiterMetrics metrics;
 
-    public boolean allow(RateLimitContext ctx) {
+    public RateLimitDecision allow(RateLimitContext ctx) {
 
-        // Rate limiter is disabled globally
+        // Rate limiter is disabled globally → use NO_OP
         if (!globalConfig.snapshot().enabled()) {
 
             log.debug("Global rate limiting is disabled. Allowing all requests.");
-            boolean allowed = globalNoOpLimiter.isAllowed(null);
+            RateLimitDecision decision = globalNoOpLimiter.isAllowed(null);
 
             metrics.recordDecision(
-                RuleName.GLOBAL.name(),
-                RateLimiterAlgorithm.NO_OP_STRING,
-                RateLimitResult.ALLOWED
+                    RuleName.GLOBAL.name(),
+                    RateLimiterAlgorithm.NO_OP_STRING,
+                    RateLimitStatus.ALLOWED
             );
 
-            return allowed;
+            return decision;
         }
 
-        // global limiter only
+        // Global limiter only
         if (!ruleConfig.snapshot().enabled()) {
 
             RateLimitScope globalScope = RateLimitScope.global(ctx.getIp());
@@ -55,25 +55,26 @@ public class RateLimiterService {
 
             log.debug("Applying global rate limiter with scope: {} and algorithm: {}", globalScope, algorithm);
 
-            boolean allowed = globalLimiter.isAllowed(globalScope);
+            RateLimitDecision decision = globalLimiter.isAllowed(globalScope);
 
             metrics.recordDecision(
-                RuleName.GLOBAL.name(),
-                algorithm,
-                allowed ? RateLimitResult.ALLOWED : RateLimitResult.BLOCKED
+                    RuleName.GLOBAL.name(),
+                    algorithm,
+                    decision.allowed() ? RateLimitStatus.ALLOWED : RateLimitStatus.BLOCKED
             );
 
-            return allowed;
+            return decision;
         }
 
-        // rule-based limiter
+        // Rule-based limiter
         RateLimitDecision decision = ruleEngine.allow(ctx);
+
         metrics.recordDecision(
-            decision.ruleName(),
-            decision.algorithm().name(),
-            decision.allowed() ? RateLimitResult.ALLOWED : RateLimitResult.BLOCKED
+                decision.ruleName(),
+                decision.algorithm().name(),
+                decision.allowed() ? RateLimitStatus.ALLOWED : RateLimitStatus.BLOCKED
         );
 
-        return decision.allowed();
+        return decision;
     }
 }

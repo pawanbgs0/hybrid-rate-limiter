@@ -10,4 +10,5 @@ public final class RateLimiterConfigConstants {
     public static final String REDIS_IMAGE_NAME = "redis";
     public static final int REDIS_VERSION = 7;
     public static final int REDIS_DEFAULT_PORT = 6379;
+    public static final int REDIS_KEY_EXPIRATION_MS = 3600000;
 }

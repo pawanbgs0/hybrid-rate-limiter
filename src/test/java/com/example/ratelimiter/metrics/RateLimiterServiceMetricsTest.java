@@ -1,14 +1,15 @@
 package com.example.ratelimiter.metrics;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
 import com.example.ratelimiter.config.constants.RuleName;
@@ -20,34 +21,39 @@ import com.example.ratelimiter.core.snapshot.RateLimiterConfigSnapshot;
 import com.example.ratelimiter.core.snapshot.RateLimiterRuleSnapshot;
 import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterConfig;
 import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterRule;
-import com.example.ratelimiter.metrics.vocabulary.RateLimitResult;
+import com.example.ratelimiter.metrics.vocabulary.RateLimitStatus;
 
-import io.micrometer.core.instrument.MeterRegistry;
-
-import static com.example.ratelimiter.metrics.vocabulary.MetricNames.DECISIONS;
-import static com.example.ratelimiter.metrics.vocabulary.MetricTags.*;
-
-@SpringBootTest
+@ExtendWith(MockitoExtension.class)
 class RateLimiterServiceMetricsTest {
 
-    @Autowired
-    private MeterRegistry meterRegistry;
-
-    @Autowired
-    private RateLimiterService rateLimiterService;
-
-    @SpyBean
-    private RateLimiterEngine ruleEngine;
-
-    @MockBean
+    @Mock
     private RuntimeRateLimiterConfig globalConfig;
 
-    @MockBean
+    @Mock
     private RuntimeRateLimiterRule ruleConfig;
+
+    @Mock
+    private RateLimiterEngine ruleEngine;
+
+    @Mock
+    private RateLimiterMetrics metrics;
+
+    private RateLimiterService rateLimiterService;
+
+    @BeforeEach
+    void setup() {
+        rateLimiterService = new RateLimiterService(
+                mock(com.example.ratelimiter.core.RateLimiter.class), // globalLimiter
+                mock(com.example.ratelimiter.core.impl.NoOpRateLimiter.class), // noOpLimiter
+                ruleEngine,
+                globalConfig,
+                ruleConfig,
+                metrics
+        );
+    }
 
     @Test
     void testMetricsUnderServiceUsage() {
-
         RateLimitContext ctx = new RateLimitContext(
                 "principal-1",
                 "127.0.0.1",
@@ -56,40 +62,35 @@ class RateLimiterServiceMetricsTest {
                 "GET"
         );
 
-        RateLimiterConfigSnapshot globalSnapshot =
-                new RateLimiterConfigSnapshot(
-                        100,
-                        1.0,
-                        60,
-                        100,
-                        RateLimiterAlgorithm.IN_MEMORY_FIXED_WINDOW,
-                        true
-                );
-
+        RateLimiterConfigSnapshot globalSnapshot = new RateLimiterConfigSnapshot(
+                100,
+                1.0,
+                60,
+                100,
+                RateLimiterAlgorithm.IN_MEMORY_FIXED_WINDOW,
+                true
+        );
         when(globalConfig.snapshot()).thenReturn(globalSnapshot);
 
         RateLimiterRuleSnapshot ruleSnapshot = mock(RateLimiterRuleSnapshot.class);
         when(ruleSnapshot.enabled()).thenReturn(true);
         when(ruleConfig.snapshot()).thenReturn(ruleSnapshot);
 
-        when(ruleEngine.allow(ctx)).thenReturn(
-                new RateLimitDecision(
-                        true,
-                        RuleName.GLOBAL.name(),
-                        RateLimiterAlgorithm.IN_MEMORY_FIXED_WINDOW
-                )
+        RateLimitDecision allowDecision = RateLimitDecision.allow(
+                RuleName.GLOBAL.name(),
+                RateLimiterAlgorithm.IN_MEMORY_FIXED_WINDOW,
+                100,
+                99,
+                System.currentTimeMillis() / 1000 + 60
         );
+        when(ruleEngine.allow(ctx)).thenReturn(allowDecision);
 
         rateLimiterService.allow(ctx);
 
-        double count = meterRegistry.counter(
-                DECISIONS,
-                RULE, RuleName.GLOBAL.name(),
-                ALGORITHM, RateLimiterAlgorithm.IN_MEMORY_FIXED_WINDOW.name(),
-                RESULT, RateLimitResult.ALLOWED.name()
-        ).count();
-
-        assertTrue(count >= 1.0,
-                "Expected ALLOWED metric counter to increment");
+        verify(metrics).recordDecision(
+                eq(RuleName.GLOBAL.name()),
+                eq(RateLimiterAlgorithm.IN_MEMORY_FIXED_WINDOW.name()),
+                eq(RateLimitStatus.ALLOWED)
+        );
     }
 }

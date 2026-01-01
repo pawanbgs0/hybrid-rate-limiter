@@ -1,12 +1,12 @@
 package com.example.ratelimiter.metrics;
 
 import com.example.ratelimiter.metrics.vocabulary.RateLimitErrorType;
-import com.example.ratelimiter.metrics.vocabulary.RateLimitResult;
+import com.example.ratelimiter.metrics.vocabulary.RateLimitStatus;
 
 public class NoOpRateLimiterMetrics implements RateLimiterMetrics {
 
     @Override
-    public void recordDecision(String ruleName, String algorithm, RateLimitResult result) {
+    public void recordDecision(String ruleName, String algorithm, RateLimitStatus result) {
         // intentionally empty
     }
 

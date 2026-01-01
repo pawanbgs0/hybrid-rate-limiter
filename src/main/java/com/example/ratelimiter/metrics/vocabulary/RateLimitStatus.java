@@ -1,6 +1,6 @@
 package com.example.ratelimiter.metrics.vocabulary;
 
-public enum RateLimitResult {
+public enum RateLimitStatus {
     ALLOWED,
     BLOCKED
 }

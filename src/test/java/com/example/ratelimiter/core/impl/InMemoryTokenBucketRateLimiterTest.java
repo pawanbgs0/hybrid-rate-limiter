@@ -45,7 +45,7 @@ class InMemoryTokenBucketRateLimiterTest {
         RateLimitScope scope = new RateLimitScope("test-rule", "user-capacity");
 
         for (int i = 0; i < 10; i++) {
-            if (limiter.isAllowed(scope)) {
+            if (limiter.isAllowed(scope).allowed()) {
                 allowed++;
             }
         }
@@ -62,18 +62,18 @@ class InMemoryTokenBucketRateLimiterTest {
 
         // Consume full bucket
         for (int i = 0; i < 5; i++) {
-            assertTrue(limiter.isAllowed(scope),
+            assertTrue(limiter.isAllowed(scope).allowed(),
                     "Initial requests should be allowed");
         }
 
         // Bucket empty
-        assertTrue(!limiter.isAllowed(scope),
+        assertTrue(!limiter.isAllowed(scope).allowed(),
                 "Request should be blocked when bucket is empty");
 
         // Wait > 1 second to refill at least 1 token
         Thread.sleep(1200);
 
-        assertTrue(limiter.isAllowed(scope),
+        assertTrue(limiter.isAllowed(scope).allowed(),
                 "Token should be refilled after sufficient wait");
     }
 
@@ -86,11 +86,11 @@ class InMemoryTokenBucketRateLimiterTest {
         RateLimitScope scope2 = new RateLimitScope("test-rule", user2);
 
         for (int i = 0; i < 5; i++) {
-            assertTrue(limiter.isAllowed(scope1));
-            assertTrue(limiter.isAllowed(scope2));
+            assertTrue(limiter.isAllowed(scope1).allowed());
+            assertTrue(limiter.isAllowed(scope2).allowed());
         }
 
-        assertTrue(!limiter.isAllowed(scope1));
-        assertTrue(!limiter.isAllowed(scope2));
+        assertTrue(!limiter.isAllowed(scope1).allowed());
+        assertTrue(!limiter.isAllowed(scope2).allowed());
     }
 }

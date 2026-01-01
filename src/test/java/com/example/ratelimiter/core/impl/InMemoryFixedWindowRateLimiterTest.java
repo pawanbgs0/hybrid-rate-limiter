@@ -39,14 +39,18 @@ class InMemoryFixedWindowRateLimiterTest {
     @DisplayName("Should allow requests up to the limit")
     void shouldAllowRequestsWithinLimit() {
         RateLimitScope scope1 = new RateLimitScope("test-rule", "user1");
-        assertThat(limiter.isAllowed(scope1)).isTrue();
-        assertThat(limiter.isAllowed(scope1)).isTrue();
-        assertThat(limiter.isAllowed(scope1)).isTrue();
-        assertThat(limiter.isAllowed(scope1)).isTrue();
-        assertThat(limiter.isAllowed(scope1)).isTrue();
 
-        assertThat(limiter.isAllowed(scope1)).isFalse();
+        // The first 5 requests should be allowed
+        assertThat(limiter.isAllowed(scope1).allowed()).isTrue();
+        assertThat(limiter.isAllowed(scope1).allowed()).isTrue();
+        assertThat(limiter.isAllowed(scope1).allowed()).isTrue();
+        assertThat(limiter.isAllowed(scope1).allowed()).isTrue();
+        assertThat(limiter.isAllowed(scope1).allowed()).isTrue();
+
+        // The 6th request should be blocked
+        assertThat(limiter.isAllowed(scope1).allowed()).isFalse();
     }
+
 
     @Test
     @DisplayName("Should reset counter after time window passes")
@@ -55,11 +59,11 @@ class InMemoryFixedWindowRateLimiterTest {
         for (int i = 0; i < 5; i++) {
             limiter.isAllowed(scope1);
         }
-        assertThat(limiter.isAllowed(scope1)).isFalse();
+        assertThat(limiter.isAllowed(scope1).allowed()).isFalse();
 
         TimeUnit.SECONDS.sleep(3);
 
-        assertThat(limiter.isAllowed(scope1)).isTrue();
+        assertThat(limiter.isAllowed(scope1).allowed()).isTrue();
     }
 
     @Test
@@ -68,15 +72,15 @@ class InMemoryFixedWindowRateLimiterTest {
         RateLimitScope scopeAlice = new RateLimitScope("test-rule", "alice");
         RateLimitScope scopeBob = new RateLimitScope("test-rule", "bob");
         for (int i = 0; i < 5; i++) {
-            assertThat(limiter.isAllowed(scopeAlice)).isTrue();
+            assertThat(limiter.isAllowed(scopeAlice).allowed()).isTrue();
         }
 
         for (int i = 0; i < 4; i++) {
-            assertThat(limiter.isAllowed(scopeBob)).isTrue();
+            assertThat(limiter.isAllowed(scopeBob).allowed()).isTrue();
         }
 
-        assertThat(limiter.isAllowed(scopeAlice)).isFalse();
-        assertThat(limiter.isAllowed(scopeBob)).isTrue();
+        assertThat(limiter.isAllowed(scopeAlice).allowed()).isFalse();
+        assertThat(limiter.isAllowed(scopeBob).allowed()).isTrue();
     }
 
     @Test

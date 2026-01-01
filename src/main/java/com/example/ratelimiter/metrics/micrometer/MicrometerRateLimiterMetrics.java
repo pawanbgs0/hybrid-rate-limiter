@@ -8,7 +8,7 @@ import java.util.concurrent.TimeUnit;
 
 import com.example.ratelimiter.metrics.RateLimiterMetrics;
 import com.example.ratelimiter.metrics.vocabulary.RateLimitErrorType;
-import com.example.ratelimiter.metrics.vocabulary.RateLimitResult;
+import com.example.ratelimiter.metrics.vocabulary.RateLimitStatus;
 
 import static com.example.ratelimiter.metrics.vocabulary.MetricNames.*;
 import static com.example.ratelimiter.metrics.vocabulary.MetricTags.*;
@@ -24,7 +24,7 @@ public class MicrometerRateLimiterMetrics implements RateLimiterMetrics {
     }
 
     @Override
-    public void recordDecision(String ruleName, String algorithm, RateLimitResult result) {
+    public void recordDecision(String ruleName, String algorithm, RateLimitStatus result) {
         registry.counter(
                 DECISIONS,
                 RULE, ruleName,

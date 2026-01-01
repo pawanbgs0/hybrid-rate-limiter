@@ -2,6 +2,9 @@ package com.example.ratelimiter.config.redis;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
+import java.util.List;
+
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
@@ -9,16 +12,14 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 import org.springframework.data.redis.serializer.GenericToStringSerializer;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
+import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.scripting.support.ResourceScriptSource;
 
 import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
 import com.example.ratelimiter.config.constants.RateLimiterConfigConstants;
 
 @Configuration
-@ConditionalOnProperty(
-    name = RateLimiterConfigConstants.ALGO_CONFIG_KEY_NAME,
-    havingValue = RateLimiterAlgorithm.REDIS_TOKEN_BUCKET_STRING
-)
+@ConditionalOnProperty(name = RateLimiterConfigConstants.ALGO_CONFIG_KEY_NAME, havingValue = RateLimiterAlgorithm.REDIS_TOKEN_BUCKET_STRING)
 public class RedisConfig {
 
     @Bean
@@ -38,15 +39,17 @@ public class RedisConfig {
     }
 
     @Bean
-    public DefaultRedisScript<Long> tokenBucketLuaScript() {
-
-        DefaultRedisScript<Long> script = new DefaultRedisScript<>();
+    public RedisScript<List<Long>> tokenBucketRedisScript() {
+        DefaultRedisScript<List<Long>> script = new DefaultRedisScript<>();
         script.setScriptSource(
-            new ResourceScriptSource(
-                new ClassPathResource(RateLimiterConfigConstants.REDIS_TOKEN_BUCKET_LUA_SCRIPT_PATH)
-            )
-        );
-        script.setResultType(Long.class);
+                new ResourceScriptSource(
+                        new ClassPathResource(RateLimiterConfigConstants.REDIS_TOKEN_BUCKET_LUA_SCRIPT_PATH)));
+
+        // Only unavoidable unchecked cast, safely suppressed
+        @SuppressWarnings("unchecked")
+        Class<List<Long>> resultType = (Class<List<Long>>) (Class<?>) List.class;
+
+        script.setResultType(resultType);
         return script;
     }
 }

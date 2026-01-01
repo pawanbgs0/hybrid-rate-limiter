@@ -15,12 +15,14 @@ import com.example.ratelimiter.metrics.RateLimiterMetrics;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import java.util.List;
+
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.core.script.DefaultRedisScript;
+import org.springframework.data.redis.core.script.RedisScript;
 
 @Slf4j
 @Configuration
@@ -63,7 +65,7 @@ public class RateLimiterConfig {
     public RedisTokenBucketRateLimiter redisTokenBucketRateLimiter(
             RuntimeRateLimiterConfig runtimeConfig,
             RedisTemplate<String, Object> redisTemplate,
-            DefaultRedisScript<Long> tokenBucketScript,
+            RedisScript<List<Long>> tokenBucketScript,
             RedisRateLimitKeyFactory redisRateLimitKeyFactory,
             RateLimiterMetrics metrics) {
         return new RedisTokenBucketRateLimiter(runtimeConfig, redisTemplate, tokenBucketScript, redisRateLimitKeyFactory, metrics);

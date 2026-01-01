@@ -2,15 +2,17 @@
 -- ARGV[1] = current timestamp (ms)
 -- ARGV[2] = refill rate (tokens/ms)
 -- ARGV[3] = capacity
+-- ARGV[4] = expiration (ms)
 
 local key = KEYS[1]
 local now = tonumber(ARGV[1])
 local refill_rate = tonumber(ARGV[2])
 local capacity = tonumber(ARGV[3])
+local expiration = tonumber(ARGV[4])
 
 -- Fail open on bad config
 if capacity <= 0 or refill_rate <= 0 then
-    return 1
+    return {1, capacity, now + math.ceil((1) / refill_rate)}
 end
 
 -- Read state
@@ -30,8 +32,14 @@ if tokens >= 1 then
     allowed = 1
 end
 
--- Persist
-redis.call("HMSET", key, "tokens", tokens, "ts", now)
-redis.call("PEXPIRE", key, 3600000)
+-- Calculate next reset timestamp (when 1 token is available)
+local reset_ms = now
+if tokens < 1 then
+    reset_ms = now + math.ceil((1 - tokens) / refill_rate)
+end
 
-return allowed
+-- Persist
+redis.call("HSET", key, "tokens", tokens, "ts", now)
+redis.call("PEXPIRE", key, expiration)
+
+return {allowed, tokens, reset_ms}

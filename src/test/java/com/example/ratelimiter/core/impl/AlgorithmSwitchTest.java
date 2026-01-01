@@ -1,6 +1,7 @@
 package com.example.ratelimiter.core.impl;
 
 import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
+import com.example.ratelimiter.core.RateLimitDecision;
 import com.example.ratelimiter.core.impl.redis.RedisTokenBucketRateLimiter;
 import com.example.ratelimiter.core.key.RateLimitScope;
 import com.example.ratelimiter.core.snapshot.RateLimiterConfigSnapshot;
@@ -47,9 +48,14 @@ class DynamicRateLimiterTest {
     @Test
     void delegatesToCorrectLimiter() {
         RateLimitScope scope = new RateLimitScope("test-rule", "test-key");
-        when(redisTokenBucket.isAllowed(scope)).thenReturn(true);
 
-        assertTrue(rateLimiter.isAllowed(scope));
+        // Mock to return a RateLimitDecision instead of boolean
+        RateLimitDecision allowedDecision = RateLimitDecision.allow("test-rule", RateLimiterAlgorithm.REDIS_TOKEN_BUCKET, 5, 4, System.currentTimeMillis() / 1000);
+        when(redisTokenBucket.isAllowed(scope)).thenReturn(allowedDecision);
+
+        RateLimitDecision decision = rateLimiter.isAllowed(scope);
+
+        assertTrue(decision.allowed());
 
         verify(redisTokenBucket, times(1)).isAllowed(scope);
         verify(fixedWindow, never()).isAllowed(any());
@@ -57,28 +63,34 @@ class DynamicRateLimiterTest {
     }
 
 
+
     @ParameterizedTest
     @EnumSource(RateLimiterAlgorithm.class)
     void delegatesToCorrectLimiter_Parametrized(RateLimiterAlgorithm algorithm) {
         RateLimitScope scope = new RateLimitScope("test-rule", "test-key");
 
+        // Reset mocks
         reset(fixedWindow, tokenBucket, redisTokenBucket);
 
+        // Update runtime config to use current algorithm
         RateLimiterConfigSnapshot newSnapshot = new RateLimiterConfigSnapshot(
                 5, 1, 5, 10, algorithm, true);
         runtimeConfig.update(newSnapshot);
 
+        // Prepare mock responses
+        RateLimitDecision allowedDecision = RateLimitDecision.allow("test-rule", algorithm, 5, 4, System.currentTimeMillis() / 1000);
         switch (algorithm) {
-            case IN_MEMORY_FIXED_WINDOW -> when(fixedWindow.isAllowed(scope)).thenReturn(true);
-            case IN_MEMORY_TOKEN_BUCKET -> when(tokenBucket.isAllowed(scope)).thenReturn(true);
-            case REDIS_TOKEN_BUCKET -> when(redisTokenBucket.isAllowed(scope)).thenReturn(true);
-            case NO_OP -> {
-            }
+            case IN_MEMORY_FIXED_WINDOW -> when(fixedWindow.isAllowed(scope)).thenReturn(allowedDecision);
+            case IN_MEMORY_TOKEN_BUCKET -> when(tokenBucket.isAllowed(scope)).thenReturn(allowedDecision);
+            case REDIS_TOKEN_BUCKET -> when(redisTokenBucket.isAllowed(scope)).thenReturn(allowedDecision);
+            case NO_OP -> { /* no-op, nothing to mock */ }
         }
 
-        boolean allowed = rateLimiter.isAllowed(scope);
-        assertTrue(allowed, "Algorithm " + algorithm + " should allow request");
+        // Call the rate limiter
+        RateLimitDecision decision = rateLimiter.isAllowed(scope);
+        assertTrue(decision.allowed(), "Algorithm " + algorithm + " should allow request");
 
+        // Verify delegation
         if (algorithm == RateLimiterAlgorithm.IN_MEMORY_FIXED_WINDOW) {
             verify(fixedWindow, times(1)).isAllowed(scope);
             verify(tokenBucket, never()).isAllowed(any());
@@ -93,5 +105,4 @@ class DynamicRateLimiterTest {
             verify(tokenBucket, never()).isAllowed(any());
         }
     }
-
 }

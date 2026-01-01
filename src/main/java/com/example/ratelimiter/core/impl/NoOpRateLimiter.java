@@ -1,11 +1,15 @@
 package com.example.ratelimiter.core.impl;
 
+import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
+import com.example.ratelimiter.config.constants.RateLimiterRuleName;
+import com.example.ratelimiter.core.RateLimitDecision;
 import com.example.ratelimiter.core.RateLimiter;
 import com.example.ratelimiter.core.key.RateLimitScope;
 
 public class NoOpRateLimiter implements RateLimiter {
     @Override
-    public boolean isAllowed(RateLimitScope scope) {
-        return true; // always allow
+    public RateLimitDecision isAllowed(RateLimitScope scope) {
+        return RateLimitDecision.allow(RateLimiterRuleName.NO_OP_STRING, RateLimiterAlgorithm.NO_OP, 0, 0,
+                System.currentTimeMillis() / 1000); // always allow
     }
 }

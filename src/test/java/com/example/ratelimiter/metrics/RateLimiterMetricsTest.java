@@ -6,7 +6,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.example.ratelimiter.metrics.micrometer.MicrometerRateLimiterMetrics;
-import com.example.ratelimiter.metrics.vocabulary.RateLimitResult;
+import com.example.ratelimiter.metrics.vocabulary.RateLimitStatus;
 
 import static com.example.ratelimiter.metrics.vocabulary.MetricNames.DECISIONS;
 import static com.example.ratelimiter.metrics.vocabulary.MetricTags.ALGORITHM;
@@ -28,9 +28,9 @@ class RateLimiterMetricsTest {
     @Test
     void testMetricIncrementsCorrectly() {
         // when
-        metrics.recordDecision("IP_LIMIT", "IN_MEMORY_FIXED_WINDOW", RateLimitResult.ALLOWED);
-        metrics.recordDecision("IP_LIMIT", "IN_MEMORY_FIXED_WINDOW", RateLimitResult.BLOCKED);
-        metrics.recordDecision("USER_ID_LIMIT", "REDIS_TOKEN_BUCKET", RateLimitResult.ALLOWED);
+        metrics.recordDecision("IP_LIMIT", "IN_MEMORY_FIXED_WINDOW", RateLimitStatus.ALLOWED);
+        metrics.recordDecision("IP_LIMIT", "IN_MEMORY_FIXED_WINDOW", RateLimitStatus.BLOCKED);
+        metrics.recordDecision("USER_ID_LIMIT", "REDIS_TOKEN_BUCKET", RateLimitStatus.ALLOWED);
 
         // then
         double allowedCount = registry.counter(
