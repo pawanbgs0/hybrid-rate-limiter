@@ -1,9 +1,9 @@
-package com.example.ratelimiter.config;
+package com.example.ratelimiter.autoconfigure;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
-import com.example.ratelimiter.config.constants.RateLimiterConfigConstants;
+import com.example.ratelimiter.autoconfigure.constants.RateLimiterAlgorithm;
+import com.example.ratelimiter.autoconfigure.constants.RateLimiterConfigConstants;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

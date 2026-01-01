@@ -1,4 +1,4 @@
-package com.example.ratelimiter.config;
+package com.example.ratelimiter.autoconfigure;
 
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;

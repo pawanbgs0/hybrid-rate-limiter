@@ -1,8 +1,8 @@
-package com.example.ratelimiter.config.rule;
+package com.example.ratelimiter.autoconfigure.rule;
 
 import java.util.List;
 
-import com.example.ratelimiter.config.RateLimiterProperties;
+import com.example.ratelimiter.autoconfigure.RateLimiterProperties;
 import com.example.ratelimiter.core.snapshot.RateLimiterRuleSnapshot;
 import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterRule;
 

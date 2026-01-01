@@ -1,4 +1,4 @@
-package com.example.ratelimiter.config.constants;
+package com.example.ratelimiter.autoconfigure.constants;
 
 public enum RateLimitDimension {
     IP,

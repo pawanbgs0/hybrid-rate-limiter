@@ -1,6 +1,6 @@
 package com.example.ratelimiter.core;
 
-import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
+import com.example.ratelimiter.autoconfigure.constants.RateLimiterAlgorithm;
 
 public record RateLimitDecision(
         boolean allowed,

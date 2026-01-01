@@ -1,1 +1,3 @@
-com.example.ratelimiter.config.RateLimiterConfig
+com.example.ratelimiter.autoconfigure.RateLimiterAutoConfiguration
+com.example.ratelimiter.autoconfigure.redis.RedisRateLimiterAutoConfiguration
+com.example.ratelimiter.autoconfigure.metrics.MicrometerRateLimiterMetricsAutoConfiguration

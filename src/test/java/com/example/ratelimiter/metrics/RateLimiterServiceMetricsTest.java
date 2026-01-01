@@ -11,8 +11,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
-import com.example.ratelimiter.config.constants.RuleName;
+import com.example.ratelimiter.autoconfigure.constants.RateLimiterAlgorithm;
+import com.example.ratelimiter.autoconfigure.constants.RuleName;
 import com.example.ratelimiter.core.RateLimitContext;
 import com.example.ratelimiter.core.RateLimitDecision;
 import com.example.ratelimiter.core.engine.RateLimiterEngine;

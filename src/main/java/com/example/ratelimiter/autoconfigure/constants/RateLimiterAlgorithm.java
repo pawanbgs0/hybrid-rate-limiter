@@ -1,4 +1,4 @@
-package com.example.ratelimiter.config.constants;
+package com.example.ratelimiter.autoconfigure.constants;
 
     public enum RateLimiterAlgorithm {
         IN_MEMORY_FIXED_WINDOW,

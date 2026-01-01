@@ -1,5 +1,6 @@
-package com.example.ratelimiter.config;
+package com.example.ratelimiter.autoconfigure;
 
+import com.example.ratelimiter.autoconfigure.constants.RateLimiterConfigConstants;
 import com.example.ratelimiter.core.RateLimiter;
 import com.example.ratelimiter.core.impl.DynamicRateLimiter;
 import com.example.ratelimiter.core.impl.InMemoryFixedWindowRateLimiter;
@@ -17,22 +18,31 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
 
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.script.RedisScript;
 
 @Slf4j
-@Configuration
+@AutoConfiguration
 @EnableConfigurationProperties(RateLimiterProperties.class)
 @RequiredArgsConstructor
-public class RateLimiterConfig {
+@ConditionalOnProperty(
+    prefix = RateLimiterConfigConstants.CONFIGURATION_KEY_PREFIX,
+    name = "enabled",
+    havingValue = "true",
+    matchIfMissing = true
+)
+public class RateLimiterAutoConfiguration {
 
     private final RateLimiterProperties properties;
 
     @Bean
+    @ConditionalOnMissingBean(NoOpRateLimiter.class)
     public NoOpRateLimiter noOpRateLimiter() {
         return new NoOpRateLimiter();
     }
@@ -74,6 +84,7 @@ public class RateLimiterConfig {
 
     @Bean
     @Primary
+    @ConditionalOnMissingBean(name = "rateLimiter")
     public RateLimiter rateLimiter(
             RuntimeRateLimiterConfig runtimeConfig,
             InMemoryFixedWindowRateLimiter fixedWindow,

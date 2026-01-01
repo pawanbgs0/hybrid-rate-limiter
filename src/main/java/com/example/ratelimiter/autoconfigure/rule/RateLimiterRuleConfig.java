@@ -1,8 +1,8 @@
-package com.example.ratelimiter.config.rule;
+package com.example.ratelimiter.autoconfigure.rule;
 
-import com.example.ratelimiter.config.constants.DefaultRuleCatalog;
-import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
-import com.example.ratelimiter.config.constants.RuleType;
+import com.example.ratelimiter.autoconfigure.constants.DefaultRuleCatalog;
+import com.example.ratelimiter.autoconfigure.constants.RateLimiterAlgorithm;
+import com.example.ratelimiter.autoconfigure.constants.RuleType;
 
 import lombok.Builder;
 import lombok.Getter;

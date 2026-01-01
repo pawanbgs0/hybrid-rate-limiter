@@ -1,4 +1,4 @@
-package com.example.ratelimiter.config.rule;
+package com.example.ratelimiter.autoconfigure.rule;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -6,9 +6,9 @@ import java.util.List;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
-import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
-import com.example.ratelimiter.config.constants.RateLimiterConfigConstants;
-import com.example.ratelimiter.config.constants.RateLimiterRuleName;
+import com.example.ratelimiter.autoconfigure.constants.RateLimiterAlgorithm;
+import com.example.ratelimiter.autoconfigure.constants.RateLimiterConfigConstants;
+import com.example.ratelimiter.autoconfigure.constants.RateLimiterRuleName;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;

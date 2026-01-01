@@ -2,8 +2,8 @@ package com.example.ratelimiter.core.key.impl;
 
 import org.springframework.stereotype.Component;
 
-import com.example.ratelimiter.config.constants.RuleName;
-import com.example.ratelimiter.config.rule.RateLimiterRuleConfig;
+import com.example.ratelimiter.autoconfigure.constants.RuleName;
+import com.example.ratelimiter.autoconfigure.rule.RateLimiterRuleConfig;
 import com.example.ratelimiter.core.RateLimitContext;
 import com.example.ratelimiter.core.key.RateLimitKeyResolver;
 import com.example.ratelimiter.core.key.RateLimitScope;

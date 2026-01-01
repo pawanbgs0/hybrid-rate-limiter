@@ -2,7 +2,7 @@ package com.example.ratelimiter.core.snapshot;
 
 import java.util.List;
 
-import com.example.ratelimiter.config.rule.RateLimiterRuleConfig;
+import com.example.ratelimiter.autoconfigure.rule.RateLimiterRuleConfig;
 
 public record RateLimiterRuleSnapshot(
         List<RateLimiterRuleConfig> rules, boolean enabled) {

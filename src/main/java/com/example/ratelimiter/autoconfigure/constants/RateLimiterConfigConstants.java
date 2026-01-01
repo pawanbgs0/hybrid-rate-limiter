@@ -1,4 +1,4 @@
-package com.example.ratelimiter.config.constants;
+package com.example.ratelimiter.autoconfigure.constants;
 
 public final class RateLimiterConfigConstants {
     public static final String CONFIGURATION_KEY_PREFIX = "rate.limiter";

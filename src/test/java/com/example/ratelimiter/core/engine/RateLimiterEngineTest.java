@@ -1,7 +1,7 @@
 package com.example.ratelimiter.core.engine;
 
-import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
-import com.example.ratelimiter.config.rule.RateLimiterRuleConfig;
+import com.example.ratelimiter.autoconfigure.constants.RateLimiterAlgorithm;
+import com.example.ratelimiter.autoconfigure.rule.RateLimiterRuleConfig;
 import com.example.ratelimiter.core.RateLimitContext;
 import com.example.ratelimiter.core.RateLimitDecision;
 import com.example.ratelimiter.core.RateLimiter;

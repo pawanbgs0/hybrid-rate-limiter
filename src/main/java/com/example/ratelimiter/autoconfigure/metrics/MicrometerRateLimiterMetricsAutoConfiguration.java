@@ -1,18 +1,18 @@
-package com.example.ratelimiter.config.metrics;
+package com.example.ratelimiter.autoconfigure.metrics;
 
+import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 
 import com.example.ratelimiter.metrics.RateLimiterMetrics;
 import com.example.ratelimiter.metrics.micrometer.MicrometerRateLimiterMetrics;
 
 import io.micrometer.core.instrument.MeterRegistry;
 
-@Configuration
+@AutoConfiguration
 @ConditionalOnClass(MeterRegistry.class)
-public class MicrometerRateLimiterMetricsConfiguration {
+public class MicrometerRateLimiterMetricsAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean

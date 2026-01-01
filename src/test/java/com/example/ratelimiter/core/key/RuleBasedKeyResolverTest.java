@@ -1,8 +1,8 @@
 package com.example.ratelimiter.core.key;
 
-import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
-import com.example.ratelimiter.config.constants.RuleType;
-import com.example.ratelimiter.config.rule.RateLimiterRuleConfig;
+import com.example.ratelimiter.autoconfigure.constants.RateLimiterAlgorithm;
+import com.example.ratelimiter.autoconfigure.constants.RuleType;
+import com.example.ratelimiter.autoconfigure.rule.RateLimiterRuleConfig;
 import com.example.ratelimiter.core.RateLimitContext;
 import com.example.ratelimiter.core.key.impl.RuleBasedKeyResolver;
 import com.example.ratelimiter.metrics.RateLimiterMetrics;

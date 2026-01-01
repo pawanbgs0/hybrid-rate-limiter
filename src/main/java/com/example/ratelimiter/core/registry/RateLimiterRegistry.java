@@ -2,7 +2,7 @@ package com.example.ratelimiter.core.registry;
 
 import java.util.Map;
 
-import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
+import com.example.ratelimiter.autoconfigure.constants.RateLimiterAlgorithm;
 import com.example.ratelimiter.core.RateLimiter;
 import com.example.ratelimiter.metrics.RateLimiterMetrics;
 import com.example.ratelimiter.metrics.vocabulary.RateLimitErrorType;

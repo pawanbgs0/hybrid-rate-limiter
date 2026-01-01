@@ -1,6 +1,6 @@
 package com.example.ratelimiter.core.snapshot;
 
-import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
+import com.example.ratelimiter.autoconfigure.constants.RateLimiterAlgorithm;
 
 import lombok.extern.slf4j.Slf4j;
 

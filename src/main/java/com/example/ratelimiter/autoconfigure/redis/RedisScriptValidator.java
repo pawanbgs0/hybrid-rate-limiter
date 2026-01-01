@@ -1,12 +1,12 @@
-package com.example.ratelimiter.config.redis;
+package com.example.ratelimiter.autoconfigure.redis;
 
 import java.util.List;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.core.script.RedisScript;
 
-import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
-import com.example.ratelimiter.config.constants.RuleName;
+import com.example.ratelimiter.autoconfigure.constants.RateLimiterAlgorithm;
+import com.example.ratelimiter.autoconfigure.constants.RuleName;
 import com.example.ratelimiter.metrics.RateLimiterMetrics;
 import com.example.ratelimiter.metrics.vocabulary.RateLimitErrorType;
 

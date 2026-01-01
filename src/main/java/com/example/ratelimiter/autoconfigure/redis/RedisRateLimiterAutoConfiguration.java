@@ -1,10 +1,11 @@
-package com.example.ratelimiter.config.redis;
+package com.example.ratelimiter.autoconfigure.redis;
 
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 
 import java.util.List;
 
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
@@ -15,12 +16,13 @@ import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.scripting.support.ResourceScriptSource;
 
-import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
-import com.example.ratelimiter.config.constants.RateLimiterConfigConstants;
+import com.example.ratelimiter.autoconfigure.constants.RateLimiterAlgorithm;
+import com.example.ratelimiter.autoconfigure.constants.RateLimiterConfigConstants;
 
-@Configuration
+@AutoConfiguration
+@ConditionalOnClass(RedisTemplate.class)
 @ConditionalOnProperty(name = RateLimiterConfigConstants.ALGO_CONFIG_KEY_NAME, havingValue = RateLimiterAlgorithm.REDIS_TOKEN_BUCKET_STRING)
-public class RedisConfig {
+public class RedisRateLimiterAutoConfiguration {
 
     @Bean
     public RedisTemplate<String, Object> redisTemplate(

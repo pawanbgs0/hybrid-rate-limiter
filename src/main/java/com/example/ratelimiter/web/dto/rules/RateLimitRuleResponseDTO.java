@@ -1,6 +1,6 @@
 package com.example.ratelimiter.web.dto.rules;
 
-import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
+import com.example.ratelimiter.autoconfigure.constants.RateLimiterAlgorithm;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

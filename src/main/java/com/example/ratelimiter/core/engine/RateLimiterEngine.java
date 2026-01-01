@@ -5,9 +5,9 @@ import java.util.Objects;
 
 import org.springframework.stereotype.Component;
 
-import com.example.ratelimiter.config.constants.RateLimiterAlgorithm;
-import com.example.ratelimiter.config.constants.RateLimiterRuleName;
-import com.example.ratelimiter.config.rule.RateLimiterRuleConfig;
+import com.example.ratelimiter.autoconfigure.constants.RateLimiterAlgorithm;
+import com.example.ratelimiter.autoconfigure.constants.RateLimiterRuleName;
+import com.example.ratelimiter.autoconfigure.rule.RateLimiterRuleConfig;
 import com.example.ratelimiter.core.RateLimitContext;
 import com.example.ratelimiter.core.RateLimitDecision;
 import com.example.ratelimiter.core.RateLimiter;

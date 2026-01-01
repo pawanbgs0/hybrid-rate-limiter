@@ -1,6 +1,6 @@
 package com.example.ratelimiter.web.service;
 
-import com.example.ratelimiter.config.rule.RateLimiterRuleConfig;
+import com.example.ratelimiter.autoconfigure.rule.RateLimiterRuleConfig;
 import com.example.ratelimiter.core.snapshot.RateLimiterRuleSnapshot;
 import com.example.ratelimiter.core.snapshot.RuntimeRateLimiterRule;
 import com.example.ratelimiter.web.dto.rules.CreateRateLimitRuleRequestDTO;

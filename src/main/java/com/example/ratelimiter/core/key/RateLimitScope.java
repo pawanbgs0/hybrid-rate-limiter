@@ -2,7 +2,7 @@ package com.example.ratelimiter.core.key;
 
 import java.util.Objects;
 
-import com.example.ratelimiter.config.constants.RuleName;
+import com.example.ratelimiter.autoconfigure.constants.RuleName;
 
 public record RateLimitScope(
         String ruleName,
